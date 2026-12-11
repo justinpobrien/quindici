@@ -61,6 +61,11 @@
         upcoming: $('upcoming'),
         gif: $('gifButton'),
         playLink: $('playLink'),
+        dailyCard: $('dailyCard'),
+        dailyEyebrow: $('dailyEyebrow'),
+        dailyTitle: $('dailyTitle'),
+        dailyLine: $('dailyLine'),
+        dailyGo: $('dailyGo'),
         help: $('helpDialog'),
         announce: $('announce'),
         toast: $('toast'),
@@ -88,6 +93,8 @@
         picked: -1,
         // misc
         lockedHex: null,       // today's daily, until it has been solved on this device
+        daily: null,           // today's entry from daily/boards.json, for the "today's daily" card
+        dailyShown: false,     // the card's analytics event, once per solution
         buildingGif: false,
         dragging: null,
         stats: { started: false, maxStep: 0, reported: true, finished: false },
@@ -113,6 +120,7 @@
         .then(r => (r.ok ? r.json() : []))
         .then(list => {
             const daily = list.find(d => d.date === today);
+            if (daily) state.daily = daily;
             if (daily && !(window.QStorage && window.QStorage.result(daily.n))) state.lockedHex = daily.hex;
         })
         .catch(() => {})
@@ -431,6 +439,7 @@
 
     function showSolution(push) {
         state.stats.reported = false;
+        state.dailyShown = false;
         setView('solution', { push });
         say(`${state.solution.length} moves. ` + stepSentence());
         // Keep keyboard users on the main action after pressing Solve; a page opened from a link starts at the top.
@@ -644,6 +653,63 @@
         el.codeStatic.value = st.full ? P.toHex(st.board) : '';
     }
 
+    // ---------- today's daily ----------
+
+    // Solver visitors are the biggest pool of new players, so the solution ends with a nudge
+    // toward today's daily: play it, resume it, or (once solved) how it went.
+    function dailyPrompt() {
+        const d = state.daily;
+        const S = window.QStorage;
+        if (!d) return null;
+        const result = S && S.result(d.n);
+        if (result) {
+            const streak = S.streak();
+            const days = streak && streak.lastN === d.n ? streak.current : 0;
+            return {
+                state: 'solved',
+                eyebrow: "Today's daily · solved",
+                title: `Daily No. ${d.n}: ${result.moves} ${result.moves === 1 ? 'move' : 'moves'}`,
+                line: `Par was ${d.par}.` + (days > 1 ? ` Your streak is ${days} days.` : '') + ' A new board arrives at midnight.',
+                go: 'See the leaderboard',
+                href: '../leaderboard/',
+            };
+        }
+        if (S && S.inProgress(d.n)) {
+            return {
+                state: 'resume',
+                eyebrow: "Today's daily",
+                title: `Daily No. ${d.n}`,
+                line: `You've started today's board. Pick up where you left off and try to match par, ${d.par} moves.`,
+                go: 'Resume the daily',
+                href: '../',
+            };
+        }
+        return {
+            state: 'play',
+            eyebrow: "Today's daily",
+            title: `Daily No. ${d.n}`,
+            line: `Everyone gets the same board today, scored against its shortest solution: par is ${d.par} moves. This one you solve yourself.`,
+            go: "Play today's daily",
+            href: '../',
+        };
+    }
+
+    function renderDaily() {
+        const prompt = dailyPrompt();
+        el.dailyCard.hidden = !prompt;
+        if (!prompt) return;
+        el.dailyCard.dataset.state = prompt.state;
+        el.dailyEyebrow.textContent = prompt.eyebrow;
+        el.dailyTitle.textContent = prompt.title;
+        el.dailyLine.textContent = prompt.line;
+        el.dailyGo.textContent = prompt.go;
+        el.dailyGo.href = prompt.href;
+        if (!state.dailyShown) {
+            state.dailyShown = true;
+            track('solver_daily_prompt_shown', { n: state.daily.n, state: prompt.state });
+        }
+    }
+
     function renderSolution() {
         const total = state.solution.length;
         const step = state.step;
@@ -697,6 +763,7 @@
                 ? `That's all ${total} moves. Your puzzle should now read 1 to 15.`
                 : 'This board is already solved: it reads 1 to 15.';
         }
+        renderDaily();
 
         el.scrub.value = String(step);
         el.scrub.disabled = total === 0;
@@ -854,6 +921,9 @@
     el.play.addEventListener('click', play);
     el.speed.addEventListener('click', cycleSpeed);
     el.gif.addEventListener('click', downloadGif);
+    el.dailyGo.addEventListener('click', () => {
+        if (state.daily) track('solver_daily_prompt_clicked', { n: state.daily.n, state: el.dailyCard.dataset.state });
+    });
     ['pointerenter', 'focus', 'touchstart'].forEach(type =>
         el.gif.addEventListener(type, () => loadGifLib().catch(() => {}), { passive: true, once: true }));
     el.moves.addEventListener('click', (e) => {
