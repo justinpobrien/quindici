@@ -854,6 +854,8 @@
     el.play.addEventListener('click', play);
     el.speed.addEventListener('click', cycleSpeed);
     el.gif.addEventListener('click', downloadGif);
+    ['pointerenter', 'focus', 'touchstart'].forEach(type =>
+        el.gif.addEventListener(type, () => loadGifLib().catch(() => {}), { passive: true, once: true }));
     el.moves.addEventListener('click', (e) => {
         const b = e.target.closest('[data-step]');
         if (b) { stop(); go(Number(b.dataset.step)); }
@@ -986,14 +988,38 @@
         if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lineWidth; ctx.stroke(); }
     }
 
-    async function downloadGif() {
-        if (!state.solution || state.buildingGif || typeof GIF === 'undefined') {
-            if (typeof GIF === 'undefined') toast('The GIF library did not load.');
-            return;
+    // gif.js is only needed for the Download GIF button, so it loads on demand rather than
+    // blocking the first paint. Hovering or focusing the button starts the download early.
+    let gifLib = null;
+    function loadGifLib() {
+        if (typeof GIF !== 'undefined') return Promise.resolve();
+        if (!gifLib) {
+            gifLib = new Promise((resolve, reject) => {
+                const script = document.createElement('script');
+                script.src = 'gif.js';
+                script.onload = () => resolve();
+                script.onerror = () => { gifLib = null; script.remove(); reject(new Error('gif.js failed to load')); };
+                document.head.appendChild(script);
+            });
         }
+        return gifLib;
+    }
+
+    async function downloadGif() {
+        if (!state.solution || state.buildingGif) return;
         state.buildingGif = true;
         render();
         el.gif.textContent = 'Building GIF…';
+
+        try {
+            await loadGifLib();
+        } catch (error) {
+            state.buildingGif = false;
+            el.gif.textContent = 'Download GIF';
+            render();
+            toast('The GIF library did not load.');
+            return;
+        }
 
         try {
             await document.fonts.load('400 30px Bungee');

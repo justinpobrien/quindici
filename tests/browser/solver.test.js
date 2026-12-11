@@ -93,6 +93,13 @@ async function noSideScroll(p) {
         check('end: board solved', await p.$eval('#boardWrap', w => w.classList.contains('is-solved')));
         check('events: solution shown, finished', (await events(p)).includes('solver_solution_shown') && (await events(p)).includes('solver_finished_steps'));
         check('play link', (await p.$eval('#playLink', a => a.getAttribute('href'))) === '../?board=' + SAMPLE);
+        check('gif.js is not loaded up front', await p.evaluate(() => typeof GIF === 'undefined' && !document.querySelector('script[src*="gif"]')));
+        // Catch the download instead of letting the browser save the file.
+        await p.evaluate(() => { HTMLAnchorElement.prototype.click = function () { if (this.download) window.__download = this.download; }; });
+        await p.click('#gifButton');
+        await p.waitForFunction(() => window.__download, { timeout: 30000 });
+        check('Download GIF loads gif.js and builds the GIF', (await p.evaluate(() => window.__download)) === SAMPLE + '.gif' &&
+            (await text(p, '#gifButton')) === 'Download GIF' && (await events(p)).includes('solver_gif_downloaded'));
         await p.keyboard.press('Home');
         await p.keyboard.press('p');
         await sleep(1600);
