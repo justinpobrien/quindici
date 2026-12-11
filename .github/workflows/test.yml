@@ -38,8 +38,8 @@ jobs:
           npm ci --prefix functions
           npm ci --prefix tests
 
-      - name: Scoring tests
-        run: node --test tests/scoring.test.js
+      - name: Scoring and solver tests
+        run: node --test tests/scoring.test.js tests/solver.test.js
 
       - name: Function unit tests
         run: npm test --prefix functions
@@ -60,3 +60,6 @@ jobs:
 
       - name: Daily browser tests
         run: node tests/browser/daily.test.js
+
+      - name: Solver browser tests
+        run: node tests/browser/solver.test.js

@@ -1,5 +1,6 @@
 // puzzle.js: board helpers shared by the game and the solver.
 // A board is 16 numbers in reading order; 0 is the empty square. The goal is 1..15 then 0.
+// Browser: window.Puzzle. Node (tests): module.exports.
 (function (global) {
     'use strict';
 
@@ -87,6 +88,19 @@
         return b;
     }
 
+    // The way a tile travels when it slides into the gap: 'left' | 'right' | 'up' | 'down', or null if it can't.
+    function moveDirection(board, tile) {
+        const t = board.indexOf(tile);
+        const z = board.indexOf(0);
+        if (z === t - 1 && t % SIZE !== 0) return 'left';
+        if (z === t + 1 && z % SIZE !== 0) return 'right';
+        if (z === t - SIZE) return 'up';
+        if (z === t + SIZE) return 'down';
+        return null;
+    }
+
+    const ARROWS = { left: '←', right: '→', up: '↑', down: '↓' };
+
     // Fills a container with the 16 cells of a board. Used for the goal card, the solved mini board,
     // and the solver. Options: { tag: 'div' | 'button', solved, lifted (tile number), labels }.
     function renderCells(container, board, options = {}) {
@@ -115,8 +129,10 @@
         });
     }
 
-    global.Puzzle = {
+    const api = {
         SIZE, GOAL, homeRow, isHome, isGoal, isSolvable, toHex, fromHex, parseBoard,
-        shuffled, applyMove, renderCells
+        shuffled, applyMove, moveDirection, ARROWS, renderCells
     };
-})(window);
+    if (typeof module === 'object' && module.exports) module.exports = api;
+    else global.Puzzle = api;
+})(typeof window !== 'undefined' ? window : globalThis);

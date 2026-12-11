@@ -80,25 +80,27 @@ Stuck? A **hint** (**S**) plays the next move of a shortest solution from wherev
 
 ## **15-Puzzle Solver**
 
-The [solver](https://quindici.io/solver/) finds the optimal solution for any solvable board with **IDA\*** search (Manhattan distance plus linear conflict), then plays it back move by move.
+The [solver](https://quindici.io/solver/) is built for people holding a real sliding puzzle they can't finish: copy the board in, find out at once whether it can be solved, then follow the shortest solution one slide at a time. It finds the optimal solution with **IDA\*** search (Manhattan distance plus linear conflict).
 
 ![15-Puzzle Solver](assets/solver-screenshot.png)
 
-- **Playback**: step through with the scrubber, Previous / Play / Next (or **← →**, **Space**, **Home**, **End**), at 1×, 2× or 4×.
-- **Move list**: one chip per move showing the tile to slide; the lifted tile on the board moves next.
-- **Animated GIF**: download the whole solution as a GIF.
-- **Play this board**: open the same board in free play.
+- **Copy your board**: tap or click a tray tile to drop it on the highlighted square (it moves on in reading order), drag tiles anywhere, or type them: **1**–**9**, two quick digits or **a**–**f** for 10–15, **0** or **Space** for the gap, **Backspace**, **Ctrl/⌘ Z**. The board code fills in as you go, and you can paste one instead.
+- **Checked at once**: the moment the 15th tile lands, the board is checked. Half of all arrangements can't be solved; for those the page explains why and offers a two-tile swap, which always fixes it.
+- **Step by step**: each step names the tile and the way it slides ("Slide 9 ←"), with Previous / Next / Auto-play (or **← →**, **Space**, **P**, **Home**, **End**), a progress slider, and the full move list to jump around in.
+- **Share**: every full board has a link, `/solver/?board=<code>`, which opens straight to its solution. Download the solution as an animated GIF, or play the board yourself in free play.
 
 Today's daily stays locked in the solver until you have solved it.
 
-Here is the GIF for the board above (48 moves):
+The page carries a short article (how to use it, parity, solving by hand, move counts, FAQ) as plain HTML with FAQ structured data, for search.
+
+Here is the GIF for board `7586ac3f0b1294ed` (48 moves):
 
 ![15-Puzzle Solution Path Animation](assets/7586ac3f0b1294ed.gif)
 
 # **Technology**
 
 - **Site**: static HTML, CSS and vanilla JavaScript with no build step, hosted on Netlify. Fonts: Bungee, Inter and JetBrains Mono.
-- **Solver**: IDA\* in a Web Worker (`solver/solverWorker.js`), shared by the solver page, hints and free-play par.
+- **Solver**: IDA\* in a Web Worker (`solver/solverWorker.js`), shared by the solver page, hints and free-play par. The solver page's board entry state is `solver/entry.js`.
 - **Daily boards**: precomputed in `daily/boards.json`, each with its par and an optimal solution.
 - **Leaderboard**: a Firebase Cloud Function with Firestore (`functions/`, see `functions/README.md`).
 
@@ -117,9 +119,9 @@ Then open http://localhost:8000. A local server is required, because the daily b
 - URLs: `/` today's daily, `/daily/N` a specific daily (past ones are practice), `/?mode=free` free play, `/?board=<hex>` free play on a given board. `/daily/N` is a Netlify rewrite (`_redirects`), so on a plain local server use `/?daily=N` instead; older `?daily=N` links still work everywhere.
 - Local results, streaks and the in-progress daily are stored in `localStorage` under `quindici.v1`.
 - Tests (all run on every pull request by `.github/workflows/test.yml`):
-  - `node --test tests/scoring.test.js`
+  - `node --test tests/scoring.test.js tests/solver.test.js`
   - in `functions/`: `npm test` (unit) and `npm run test:emulator` (API against the emulators)
-  - in `tests/`: `npm install`, then `npm run test:daily` and `npm run test:leaderboard` (headless Chrome; the leaderboard suite starts the emulators)
+  - in `tests/`: `npm install`, then `npm run test:daily`, `npm run test:solver` and `npm run test:leaderboard` (headless Chrome; the leaderboard suite starts the emulators)
 - Local emulators use the `demo-quindici` project, which needs no login and never touches production. They read `functions/.secret.local` (`TOKEN_SECRET=anything`) and `functions/.env.local` (`QUINDICI_RELEASE_OFFSET_MS=34560000000`, so every daily counts as released).
 
 ## Upkeep: the daily boards

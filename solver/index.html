@@ -13,8 +13,20 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#1D1A3A">
-    <title>15-Puzzle Solver - Quindici</title>
-    <meta name="description" content="Find the optimal solution to any 15-puzzle board, step through it move by move, and download it as a GIF.">
+    <title>15 Puzzle Solver: Step-by-Step Optimal Solution | Quindici</title>
+    <meta name="description" content="Copy your sliding puzzle onto the board, check it can be solved, and follow the shortest solution one slide at a time. Free 15 puzzle solver.">
+    <!-- Board links (?board=…) all point here, so they don't split ranking. -->
+    <link rel="canonical" href="https://quindici.io/solver/">
+    <meta property="og:title" content="15 Puzzle Solver: Step-by-Step Optimal Solution | Quindici">
+    <meta property="og:description" content="Copy your sliding puzzle onto the board, check it can be solved, and follow the shortest solution one slide at a time. Free 15 puzzle solver.">
+    <meta property="og:image" content="https://quindici.io/assets/preview-image.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="A 15 puzzle board in Quindici's retro style">
+    <meta property="og:url" content="https://quindici.io/solver/">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://quindici.io/assets/preview-image.jpg">
     <link rel="icon" type="image/png" sizes="16x16" href="../assets/favicon-16x16.png">
     <link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="48x48" href="../assets/favicon-48x48.png">
@@ -25,6 +37,34 @@
     <link rel="stylesheet" href="../style.css">
     <link rel="stylesheet" href="style.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gif.js/0.2.0/gif.js"></script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebApplication",
+          "name": "Quindici 15 Puzzle Solver",
+          "url": "https://quindici.io/solver/",
+          "applicationCategory": "GameApplication",
+          "operatingSystem": "Any",
+          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            { "@type": "Question", "name": "Can every 15 puzzle be solved?",
+              "acceptedAnswer": { "@type": "Answer", "text": "No. Exactly half of all arrangements can never be solved by sliding. If yours can't be solved, check each tile; if it still fails, swap any two tiles on the real puzzle and it becomes solvable." } },
+            { "@type": "Question", "name": "How many moves does it take to solve a 15 puzzle?",
+              "acceptedAnswer": { "@type": "Answer", "text": "Solved perfectly, a random 15 puzzle usually takes about 50 to 55 moves, and no position needs more than 80." } },
+            { "@type": "Question", "name": "My puzzle has a picture, not numbers. Can I still use the solver?",
+              "acceptedAnswer": { "@type": "Answer", "text": "Yes. Number each piece by where it belongs in the finished picture: 1 to 4 across the top row, 5 to 8 across the second, and so on, with the bottom-right square empty." } },
+            { "@type": "Question", "name": "Which way do I slide each tile?",
+              "acceptedAnswer": { "@type": "Answer", "text": "Each step names one tile and an arrow. Slide that tile in the direction of the arrow, into the empty square beside it." } }
+          ]
+        }
+      ]
+    }
+    </script>
 </head>
 <body class="page-solver">
     <header class="site-header">
@@ -38,67 +78,223 @@
         <button type="button" class="help-button" id="helpButton" aria-haspopup="dialog" aria-label="How the solver works and keyboard shortcuts">?</button>
     </header>
 
-    <main class="solver" id="solver">
-        <section class="solver-play" aria-label="Playback">
+    <!-- data-view: entry (copy your board) | unsolvable | solution. The page works as one document;
+         the article below the tool is plain HTML so search engines read it without running scripts. -->
+    <main class="solver" id="solver" data-view="entry">
+        <div class="solver-hero">
+            <p class="eyebrow hero-eyebrow">Free online tool<span class="desktop-only"> · Optimal solutions</span></p>
+            <h1 class="solver-title" id="title">15 Puzzle Solver<span class="title-tail"> · Shortest solution</span></h1>
+            <p class="lede"><span class="desktop-only">Stuck on a real sliding puzzle? Copy it onto the board below. We check that it can be solved, then walk you through the shortest way to finish it, one slide at a time.</span><span class="phone-only">Copy your real puzzle onto the board. We check it can be solved, then show you the shortest way to finish it.</span></p>
+            <p class="moves-count" id="movesCount"></p>
+            <p class="moves-note" id="movesNote">No shorter solution exists for this board. Copy each slide on your puzzle, then press Next.</p>
+        </div>
+
+        <section class="tool-left" aria-label="Your puzzle">
+            <button type="button" class="back-link" id="editButton">
+                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3L5 8l5 5"></path></svg>
+                Edit board
+            </button>
+            <div class="board-head"><span>Your puzzle</span><span class="mono" id="placedLabel">0 of 15 placed</span></div>
             <div class="board-wrap" id="boardWrap">
-                <div class="board" id="board" role="group" aria-label="Board"></div>
+                <div class="board" id="board"></div>
                 <div class="sticker" aria-hidden="true">Solved!</div>
             </div>
-
+            <p class="board-hint">The highlight moves left to right, row by row, so you can read your puzzle like a page. Click a placed tile to take it back.</p>
             <div class="scrub">
-                <label for="scrub" class="scrub-label">
-                    <span>Move</span>
-                    <span class="mono scrub-count" id="scrubCount">0 / 0</span>
-                </label>
-                <input id="scrub" type="range" min="0" max="0" value="0" disabled>
-            </div>
-
-            <div class="controls">
-                <button type="button" class="q-btn btn-light icon-btn" id="prevButton" aria-label="Previous move" disabled>
-                    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l-6 6 6 6"></path></svg>
-                </button>
-                <button type="button" class="q-btn btn-primary icon-btn play-btn" id="playButton" aria-label="Play" disabled>
-                    <svg class="icon-play" aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path d="M6 3.5v13l11-6.5z"></path></svg>
-                    <svg class="icon-pause" aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><rect x="4.5" y="3.5" width="4" height="13" rx="1"></rect><rect x="11.5" y="3.5" width="4" height="13" rx="1"></rect></svg>
-                </button>
-                <button type="button" class="q-btn btn-light icon-btn" id="nextButton" aria-label="Next move" disabled>
-                    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4l6 6-6 6"></path></svg>
-                </button>
-                <button type="button" class="q-btn btn-secondary mono speed-btn" id="speedButton" aria-label="Playback speed, 1×">1×</button>
-                <button type="button" class="q-btn btn-secondary gif-short js-gif" aria-label="Download GIF" disabled>GIF</button>
+                <label for="scrub" class="scrub-label"><span>Progress</span><span class="mono scrub-count" id="scrubCount">0 / 0 done</span></label>
+                <input id="scrub" type="range" min="0" max="0" value="0">
             </div>
         </section>
 
-        <section class="solver-info" aria-label="Solution">
-            <div class="solver-head">
-                <div class="solver-heading">
-                    <div class="eyebrow" id="eyebrow">Optimal solution<span class="desktop-only"> · A*</span></div>
-                    <h1 class="solver-title" id="title">Solver</h1>
+        <section class="tool-right" aria-label="Solver">
+            <!-- Entry: tray, actions, board code, Solve -->
+            <div class="panel panel-entry">
+                <div class="tray-block">
+                    <div class="tray-head">
+                        <h2 class="desktop-only">Drag tiles onto the board</h2>
+                        <span class="desktop-only">or click one to drop it on <span class="c-next">NEXT</span></span>
+                        <p class="phone-only"><strong>Tap the tile</strong> that sits on <span class="c-next">NEXT</span> in your puzzle.</p>
+                    </div>
+                    <div class="tray" id="tray" role="group" aria-label="Tiles to place"></div>
+                    <div class="entry-actions">
+                        <button type="button" class="q-btn btn-dark" id="gapButton"><span class="gap-swatch" aria-hidden="true"></span>Gap goes here</button>
+                        <button type="button" class="q-btn btn-dark" id="undoButton">Undo</button>
+                        <button type="button" class="q-btn btn-dark" id="clearButton"><span class="desktop-only">Clear board</span><span class="phone-only">Clear</span></button>
+                    </div>
                 </div>
-                <button type="button" class="q-btn btn-light code-toggle" id="codeToggle" aria-expanded="false" aria-controls="codeForm">Edit</button>
+
+                <form class="code-block" id="codeForm" novalidate>
+                    <div class="code-head">
+                        <label for="code" id="codeLabel"><span class="desktop-only">Board code, fills in as you place tiles</span><span class="phone-only">Board code</span></label>
+                        <button type="button" class="text-button" id="pasteToggle"><span class="desktop-only">Paste a code instead</span><span class="phone-only">Paste a code</span></button>
+                    </div>
+                    <div class="code-row">
+                        <div class="code-field">
+                            <svg class="code-lock" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="7" width="10" height="7" rx="1.5"></rect><path d="M5.5 7V5a2.5 2.5 0 015 0v2"></path></svg>
+                            <input id="code" type="text" readonly autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="codeError" value="················">
+                        </div>
+                        <button type="button" class="q-btn btn-dark square-btn js-copy-link" aria-label="Copy board link" disabled>
+                            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="9" height="9" rx="2"></rect><path d="M12 6V4.5A1.5 1.5 0 0010.5 3h-6A1.5 1.5 0 003 4.5v6A1.5 1.5 0 004.5 12H6"></path></svg>
+                        </button>
+                    </div>
+                    <p class="code-error" id="codeError" hidden></p>
+                </form>
+
+                <div class="solve-block" id="solveBlock">
+                    <p class="check-ok" id="checkOk" hidden><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5l4 4 8-9"></path></svg>Board checked. This one can be solved.</p>
+                    <button type="button" class="solve-button" id="solveButton" disabled>Solve</button>
+                    <p class="solve-note" id="solveNote">Place 15 more tiles. We check the board the moment the last one lands.</p>
+                </div>
+
+                <div class="alert-card alert-compact" id="badCard" role="alert" hidden>
+                    <p class="alert-title">This board can't be solved</p>
+                    <p class="desktop-only">No sequence of slides can reach 1 to 15 from here. Check each tile against your puzzle. If it matches, two tiles were probably swapped when the puzzle was taken apart.</p>
+                    <p class="phone-only">Check each tile against your puzzle. Tap for what to do next.</p>
+                    <button type="button" class="alert-link" id="whyButton"><span class="desktop-only">Why does this happen?</span><span class="sr-only">What to do next</span></button>
+                </div>
             </div>
 
-            <form class="code-form" id="codeForm" novalidate>
-                <label for="code" class="field-label">Board code</label>
-                <div class="code-row">
-                    <input id="code" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="7586ac3f0b1294ed" aria-describedby="status">
-                    <button type="submit" class="q-btn btn-pace" id="solveButton">Solve</button>
+            <!-- Can't be solved -->
+            <div class="panel panel-unsolvable">
+                <div class="alert-card" role="alert">
+                    <div class="alert-head"><span class="alert-mark" aria-hidden="true">!</span><h2>This board can't be solved</h2></div>
+                    <p class="desktop-only">We checked every tile. From this arrangement, no sequence of slides ever reaches 1 to 15. It's not you: exactly half of all possible boards are like this.</p>
+                    <p class="phone-only">No slides can reach 1 to 15 from here. Half of all boards are like this, so it's not you.</p>
+                    <div class="alert-inset">
+                        <p class="alert-inset-title desktop-only">What usually happened</p>
+                        <ul>
+                            <li><span class="desktop-only">A tile was copied into the wrong square. Compare the board with your puzzle once more.</span><span class="phone-only">Check each tile against your puzzle.</span></li>
+                            <li><span class="desktop-only">The puzzle was taken apart and put back together. Swap any two tiles on your real puzzle, update the board, and it will solve.</span><span class="phone-only">Puzzle taken apart? Swap any two tiles on it, then update the board.</span></li>
+                        </ul>
+                    </div>
+                    <div class="alert-actions">
+                        <button type="button" class="q-btn btn-primary" id="unsolvableEdit">Edit board</button>
+                        <button type="button" class="q-btn btn-light" id="swapButton" aria-pressed="false">Swap two tiles</button>
+                    </div>
+                    <p class="swap-hint" id="swapHint" hidden>Tap two tiles on the board to swap them.</p>
                 </div>
-            </form>
-
-            <p class="status" id="status" role="status" aria-live="polite">Paste a 16-character board code, or open the solver from a game with <kbd>F</kbd>.</p>
-
-            <div class="move-list" id="moveListWrap" hidden>
-                <div class="move-list-head"><span>Tile to slide, in order</span><span id="nextLabel"></span></div>
-                <ol class="moves" id="moves" aria-label="Moves, tile to slide in order"></ol>
+                <div class="code-block code-static">
+                    <label for="codeStatic" class="field-label">Board code</label>
+                    <input id="codeStatic" type="text" readonly>
+                </div>
+                <p class="why-link">Curious why? Read <a href="#can-every-15-puzzle-be-solved">Can every 15 puzzle be solved?</a> further down this page.</p>
             </div>
 
-            <div class="solver-actions">
-                <button type="button" class="q-btn btn-secondary gif-long js-gif" disabled>Download GIF</button>
-                <a class="q-btn btn-light" id="playLink" href="../">Play this board</a>
+            <!-- Solution -->
+            <div class="panel panel-solution">
+                <div class="step-card" id="stepCard" aria-live="polite">
+                    <div class="step-chip" id="stepChip" aria-hidden="true"></div>
+                    <div class="step-text">
+                        <p class="step-count" id="stepCount"></p>
+                        <p class="step-title" id="stepTitle"></p>
+                        <p class="step-line" id="stepLine"></p>
+                    </div>
+                </div>
+                <div class="done-card" id="doneCard" aria-live="polite" hidden>
+                    <p class="done-title">Solved!</p>
+                    <p id="doneLine"></p>
+                </div>
+
+                <div class="controls">
+                    <button type="button" class="q-btn btn-dark prev-button" id="prevButton" aria-label="Previous step">
+                        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l-6 6 6 6"></path></svg>
+                    </button>
+                    <button type="button" class="q-btn btn-primary next-button" id="nextButton">Next
+                        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4l6 6-6 6"></path></svg>
+                    </button>
+                    <button type="button" class="q-btn btn-secondary play-button" id="playButton">Auto-play</button>
+                    <button type="button" class="q-btn btn-dark mono speed-button" id="speedButton" aria-label="Auto-play speed, 1×">1×</button>
+                </div>
+
+                <div class="move-list">
+                    <div class="move-list-head"><span>All moves</span><span>Click any move to jump there</span></div>
+                    <ol class="moves" id="moves" aria-label="All moves, tile and direction"></ol>
+                </div>
+                <div class="upcoming" id="upcomingWrap">
+                    <span>Then</span>
+                    <ol class="upcoming-moves" id="upcoming" aria-label="Upcoming moves"></ol>
+                </div>
+
+                <div class="solution-actions">
+                    <button type="button" class="q-btn btn-dark js-copy-link">Copy link</button>
+                    <button type="button" class="q-btn btn-dark" id="gifButton">Download GIF</button>
+                    <a class="q-btn btn-dark" id="playLink" href="../">Play it yourself</a>
+                </div>
             </div>
         </section>
+
+        <article class="solver-article">
+            <section>
+                <h2>How to use the 15 puzzle solver</h2>
+                <ol class="article-steps">
+                    <li><strong>Copy your puzzle.</strong> <span class="desktop-only">Drag each tile from the tray to the square where it sits on your puzzle, or click a square and then the matching tile.</span><span class="phone-only">Tap the tile that sits on the highlighted square. The highlight moves left to right, row by row.</span></li>
+                    <li><strong>Leave the gap.</strong> Skip the empty square, or mark it with Gap goes here. Once all 15 tiles are down, the last open square becomes the gap.</li>
+                    <li><strong>Check and solve.</strong> The moment the last tile lands, we check that your board can be solved. Press Solve and follow the moves, one slide at a time.</li>
+                </ol>
+            </section>
+
+            <section>
+                <h2 id="can-every-15-puzzle-be-solved">Can every 15 puzzle be solved?</h2>
+                <p>No. There are about 20.9 trillion ways to arrange the tiles, and exactly half of them can never be solved by sliding. Every slide changes the order of the tiles in a predictable way, called parity, so a board that starts on the wrong side of that line stays there however long you try.</p>
+                <p>Puzzle maker Sam Loyd is said to have offered $1,000 to anyone who could fix a board with only 14 and 15 swapped. Nobody ever collected, because it can't be done.</p>
+                <p>If the solver says your board can't be solved, first check each tile. If it still fails, the tiles were probably popped out and put back in a different order. Swapping any two tiles on your puzzle makes it solvable again.</p>
+            </section>
+
+            <section>
+                <h2>How to solve a 15 puzzle by hand</h2>
+                <p>Want to learn it yourself? Work from the top down and never undo a finished row.</p>
+                <div class="phases">
+                    <div class="phase">
+                        <div class="mini-board phase-board" aria-hidden="true"><span class="tile row-1">1</span><span class="tile row-1">2</span><span class="tile row-1">3</span><span class="tile row-1">4</span><span class="cell-empty"></span><span class="cell-empty"></span><span class="cell-empty"></span><span class="cell-empty"></span><span class="cell-empty"></span><span class="cell-empty"></span><span class="cell-empty"></span><span class="cell-empty"></span><span class="cell-empty"></span><span class="cell-empty"></span><span class="cell-empty"></span><span class="cell-empty"></span></div>
+                        <h3>1. Top row</h3>
+                        <p>Place 1 and 2. Then park 4 where 3 belongs, bring 3 right under it, and roll both into the corner together.</p>
+                    </div>
+                    <div class="phase">
+                        <div class="mini-board phase-board" aria-hidden="true"><span class="tile is-home">1</span><span class="tile is-home">2</span><span class="tile is-home">3</span><span class="tile is-home">4</span><span class="tile row-2">5</span><span class="tile row-2">6</span><span class="tile row-2">7</span><span class="tile row-2">8</span><span class="cell-empty"></span><span class="cell-empty"></span><span class="cell-empty"></span><span class="cell-empty"></span><span class="cell-empty"></span><span class="cell-empty"></span><span class="cell-empty"></span><span class="cell-empty"></span></div>
+                        <h3>2. Second row</h3>
+                        <p>Same trick for 5 to 8: place 5 and 6, then 7 and 8 as a pair. Leave the top row alone.</p>
+                    </div>
+                    <div class="phase">
+                        <div class="mini-board phase-board" aria-hidden="true"><span class="tile is-home">1</span><span class="tile is-home">2</span><span class="tile is-home">3</span><span class="tile is-home">4</span><span class="tile is-home">5</span><span class="tile is-home">6</span><span class="tile is-home">7</span><span class="tile is-home">8</span><span class="tile row-3">9</span><span class="tile row-3">10</span><span class="tile row-3">11</span><span class="tile row-3">12</span><span class="tile row-4">13</span><span class="tile row-4">14</span><span class="tile row-4">15</span><span class="cell-empty"></span></div>
+                        <h3>3. Last two rows</h3>
+                        <p>Go column by column: pair 9 with 13, then 10 with 14. Cycle 11, 12 and 15 around the last box.</p>
+                    </div>
+                </div>
+                <p>This method always works on a solvable board, but it rarely finds the shortest route. That's what the solver is for.</p>
+            </section>
+
+            <section>
+                <h2>How many moves does it take?</h2>
+                <p>Solved perfectly, a randomly mixed 15 puzzle usually takes around 50 to 55 moves, and no board ever needs more than 80. Solving by hand often takes well over 100. This solver searches for the shortest possible sequence, so the number it shows is the true minimum for your board.</p>
+            </section>
+
+            <section>
+                <h2>Questions</h2>
+                <div class="faq">
+                    <h3>My puzzle has a picture, not numbers. Can I still use it?</h3>
+                    <p>Yes. Number each piece by where it belongs in the finished picture: 1 to 4 across the top row, 5 to 8 across the second, and so on, with the bottom-right square empty.</p>
+                </div>
+                <div class="faq">
+                    <h3>Which way do I slide each tile?</h3>
+                    <p>Each step names one tile and an arrow. Slide that tile in the direction of the arrow, into the empty square beside it.</p>
+                </div>
+                <div class="faq">
+                    <h3>Can I save or share a board?</h3>
+                    <p>Every board gets a code and a link. Copy either one to come back later or send it to a friend.</p>
+                </div>
+            </section>
+        </article>
     </main>
+
+    <footer class="page-footer">
+        <span><span class="page-footer-logo">quindici</span> · the 15 puzzle, daily</span>
+        <nav aria-label="Footer">
+            <a href="../">Daily</a>
+            <a href="../?mode=free">Free play</a>
+            <a href="./">15 puzzle solver</a>
+            <a href="../leaderboard/">Leaderboard</a>
+        </nav>
+    </footer>
 
     <nav class="tab-bar" aria-label="Main">
         <a href="../"><span>Daily</span></a>
@@ -112,22 +308,35 @@
             <h2 id="helpTitle">The solver</h2>
             <button type="button" class="dialog-close" data-close aria-label="Close">×</button>
         </div>
-        <p>The solver finds the shortest possible solution with an IDA* search (Manhattan distance plus linear conflict). Most boards take a moment; the hardest can take a while.</p>
-        <p class="muted">Each chip is the tile to slide next. The lifted tile on the board is the one that moves next.</p>
-        <h3>Keyboard</h3>
+        <p>Copy your puzzle onto the board, then press Solve. The solver finds the shortest possible solution with an IDA* search (Manhattan distance plus linear conflict). Most boards take under a second; the hardest can take up to a minute.</p>
+        <p class="muted">Each step names a tile and an arrow: slide that tile the way the arrow points, into the gap.</p>
+        <h3>Copying a board</h3>
         <dl class="shortcut-list">
-            <dt><kbd>Space</kbd></dt><dd>Play or pause</dd>
-            <dt><kbd>← →</kbd></dt><dd>Step back or forward</dd>
+            <dt><kbd>1</kbd>–<kbd>9</kbd></dt><dd>Place that tile on the highlighted square</dd>
+            <dt><kbd>1</kbd> <kbd>3</kbd> or <kbd>a</kbd>–<kbd>f</kbd></dt><dd>Tiles 10 to 15: two quick digits, or the hex key</dd>
+            <dt><kbd>0</kbd> <kbd>Space</kbd></dt><dd>The gap goes here</dd>
+            <dt><kbd>← ↑ ↓ →</kbd></dt><dd>Move the highlight</dd>
+            <dt><kbd>Backspace</kbd></dt><dd>Take a tile back</dd>
+            <dt><kbd>Ctrl/⌘ Z</kbd></dt><dd>Undo</dd>
+            <dt><kbd>Enter</kbd></dt><dd>Solve</dd>
+        </dl>
+        <h3>Following the solution</h3>
+        <dl class="shortcut-list">
+            <dt><kbd>→</kbd> <kbd>Space</kbd></dt><dd>Next step</dd>
+            <dt><kbd>←</kbd></dt><dd>Previous step</dd>
+            <dt><kbd>P</kbd></dt><dd>Auto-play or pause</dd>
             <dt><kbd>Home</kbd> <kbd>End</kbd></dt><dd>Jump to the start or the end</dd>
             <dt><kbd>?</kbd></dt><dd>Show this help</dd>
         </dl>
     </dialog>
 
+    <p class="sr-only" id="announce" role="status" aria-live="polite"></p>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
     <canvas id="gifCanvas" width="360" height="360" hidden></canvas>
 
     <script src="../js/puzzle.js"></script>
     <script src="../js/storage.js"></script>
+    <script src="entry.js"></script>
     <script src="solver.js"></script>
 </body>
 </html>

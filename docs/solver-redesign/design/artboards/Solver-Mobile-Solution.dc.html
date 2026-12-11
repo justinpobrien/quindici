@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>15 Puzzle Solver on mobile, step-by-step solution</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#C2BCE8;text-decoration:none}a:hover{color:#FFF6E5}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background-color: #1D1A3A; background-image: linear-gradient(#2A2654 1px, transparent 1px), linear-gradient(90deg, #2A2654 1px, transparent 1px); background-size: 32px 32px; color: #FFF6E5; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+<header style="display: flex; align-items: center; justify-content: space-between; padding: 8px 16px; background: #1D1A3A; border-bottom: 3px solid #120F26">
+<a href="Mobile-Start.dc.html" style="display: flex; align-items: center; gap: 10px; height: 44px; color: #FFF6E5; font: 400 19px Bungee, 'Arial Black', sans-serif"><span style="display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; box-sizing: border-box; border-radius: 8px; background: #FF9EC7; border: 3px solid #120F26; box-shadow: 3px 3px 0 #120F26; color: #120F26; font-size: 13px">15</span>quindici</a>
+<button aria-label="How to play" style="width: 44px; height: 44px; border-radius: 10px; border: 3px solid #120F26; background: #8DE8EC; box-shadow: 3px 3px 0 #120F26; color: #120F26; font: 400 16px Bungee, 'Arial Black', sans-serif; cursor: pointer">?</button>
+</header>
+<main style="flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; padding: 8px 16px 12px">
+<div style="display: flex; align-items: center; justify-content: space-between">
+<a href="Solver-Mobile-Setup.dc.html" style="display: flex; align-items: center; gap: 6px; height: 44px; font-size: 14px; font-weight: 600; color: #8DE8EC"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3L5 8l5 5"></path></svg>Edit board</a>
+<h1 style="margin: 0; font: 400 18px Bungee, 'Arial Black', sans-serif; color: #FFE27A"><span style="color: #8DE8EC">50</span> moves · shortest</h1>
+</div>
+<div role="group" aria-label="{{boardLabel}}" style="align-self: center; width: 260px; height: 260px; box-sizing: border-box; padding: 8px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(4, minmax(0, 1fr)); gap: 7px; background: #2A2654; border: 3px solid #120F26; border-radius: 16px; box-shadow: 6px 6px 0 #120F26">
+<sc-for list="{{tiles}}" as="t" hint-placeholder-count="16">
+<sc-if value="{{t.blank}}" hint-placeholder-val="{{false}}"><div style="box-sizing: border-box; border-radius: 8px; background: #120F26; border: 3px dashed #4A4585"></div></sc-if>
+<sc-if value="{{t.next}}" hint-placeholder-val="{{false}}"><div aria-label="{{t.label}}" style="position: relative; min-width: 0; display: flex; align-items: center; justify-content: center; box-sizing: border-box; border: 3px solid #FFF6E5; border-radius: 8px; background: {{t.bg}}; box-shadow: 0 0 0 3px #120F26, 5px 5px 0 3px #120F26; transform: translate(-2px, -2px); color: #120F26; font: 400 22px Bungee, 'Arial Black', sans-serif">{{t.n}}<span aria-hidden="true" style="position: absolute; right: 3px; bottom: 0; font: 600 14px Inter, system-ui, sans-serif">{{t.arrow}}</span></div></sc-if>
+<sc-if value="{{t.tile}}" hint-placeholder-val="{{true}}"><div aria-label="{{t.label}}" style="min-width: 0; display: flex; align-items: center; justify-content: center; box-sizing: border-box; border: 3px solid #120F26; border-radius: 8px; background: {{t.bg}}; box-shadow: 3px 3px 0 #120F26; color: #120F26; font: 400 22px Bungee, 'Arial Black', sans-serif">{{t.n}}</div></sc-if>
+</sc-for>
+</div>
+<sc-if value="{{notDone}}" hint-placeholder-val="{{true}}">
+<div aria-live="polite" style="display: flex; align-items: center; gap: 16px; padding: 14px 16px; box-sizing: border-box; background: #FFF6E5; border: 3px solid #120F26; border-radius: 16px; box-shadow: 5px 5px 0 #120F26; color: #120F26">
+<div aria-hidden="true" style="display: flex; align-items: center; justify-content: center; width: 64px; height: 64px; flex: none; box-sizing: border-box; border: 3px solid #120F26; border-radius: 12px; background: {{cur.bg}}; box-shadow: 3px 3px 0 #120F26; font: 400 30px Bungee, 'Arial Black', sans-serif">{{cur.n}}</div>
+<div style="display: flex; flex-direction: column; gap: 4px; min-width: 0">
+<div style="font: 500 12px 'JetBrains Mono', ui-monospace, monospace; letter-spacing: 0.06em; color: #5B3FBF">STEP {{stepNo}} OF 50</div>
+<div style="font: 400 24px/1.1 Bungee, 'Arial Black', sans-serif">Slide {{cur.n}} {{cur.arrow}}</div>
+<div style="font-size: 14px">Move it {{cur.dir}} into the gap.</div>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{done}}" hint-placeholder-val="{{false}}">
+<div aria-live="polite" style="display: flex; flex-direction: column; gap: 4px; padding: 16px; background: #8EF0A8; border: 3px solid #120F26; border-radius: 16px; box-shadow: 5px 5px 0 #120F26; color: #120F26"><div style="font: 400 24px Bungee, 'Arial Black', sans-serif">Solved!</div><div style="font-size: 14px">Your puzzle should now read 1 to 15.</div></div>
+</sc-if>
+<div style="display: flex; gap: 10px">
+<button onClick="{{prev}}" aria-label="Previous step" style="display: flex; align-items: center; justify-content: center; width: 56px; height: 56px; flex: none; box-sizing: border-box; padding: 0; border-radius: 12px; background: #2A2654; border: 3px solid #120F26; box-shadow: 3px 3px 0 #120F26; color: #FFF6E5; cursor: pointer"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l-6 6 6 6"></path></svg></button>
+<button onClick="{{next}}" style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; height: 56px; box-sizing: border-box; border-radius: 12px; background: #FFE27A; border: 3px solid #120F26; box-shadow: 3px 3px 0 #120F26; color: #120F26; font: 400 18px Bungee, 'Arial Black', sans-serif; cursor: pointer">Next<svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4l6 6-6 6"></path></svg></button>
+<button onClick="{{togglePlay}}" style="height: 56px; padding: 0 12px; flex: none; box-sizing: border-box; border-radius: 12px; background: #C9B3FF; border: 3px solid #120F26; box-shadow: 3px 3px 0 #120F26; color: #120F26; font: 600 14px Inter, system-ui, sans-serif; cursor: pointer">{{playLabel}}</button>
+</div>
+<div style="display: flex; flex-direction: column; gap: 2px">
+<label for="scrub" style="display: flex; justify-content: space-between; font-size: 13px; color: #C2BCE8"><span>Progress</span><span style="font-family: 'JetBrains Mono', ui-monospace, monospace; color: #FFF6E5">{{progress}}</span></label>
+<input id="scrub" type="range" min="0" max="50" value="{{step}}" onChange="{{scrub}}" style="width: 100%; height: 28px; margin: 0; accent-color: #FFE27A">
+</div>
+<sc-if value="{{hasUpcoming}}" hint-placeholder-val="{{true}}">
+<div style="display: flex; align-items: center; gap: 8px">
+<span style="font-size: 13px; color: #C2BCE8; flex: none">Then</span>
+<ol aria-label="Upcoming moves" style="margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; flex: 1">
+<sc-for list="{{upcoming}}" as="m" hint-placeholder-count="6"><li aria-label="{{m.label}}" style="display: flex; align-items: center; justify-content: center; height: 30px; box-sizing: border-box; border-radius: 7px; background: #2A2654; border: 2px solid #120F26; color: {{m.color}}; font: 500 13px 'JetBrains Mono', ui-monospace, monospace">{{m.n}}{{m.arrow}}</li></sc-for>
+</ol>
+</div>
+</sc-if>
+</main>
+<nav aria-label="Main" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: #1D1A3A; border-top: 3px solid #120F26">
+<a href="Mobile-Start.dc.html" style="display: flex; align-items: center; justify-content: center; height: 60px; font-size: 14px; font-weight: 500">Daily</a>
+<a href="Mobile-Start.dc.html" style="display: flex; align-items: center; justify-content: center; height: 60px; font-size: 14px; font-weight: 500">Free play</a>
+<a href="Solver-Mobile-Setup.dc.html" aria-current="page" style="display: flex; align-items: center; justify-content: center; height: 60px; font-size: 14px; font-weight: 600"><span style="padding: 6px 10px; border-radius: 8px; background: #FFE27A; border: 2px solid #120F26; box-shadow: 2px 2px 0 #120F26; color: #120F26">Solver</span></a>
+<a href="Mobile-Leaderboard.dc.html" style="display: flex; align-items: center; justify-content: center; height: 60px; font-size: 14px; font-weight: 500">Ranks</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+constructor(props) { super(props); this.state = { step: 19, playing: false }; }
+componentWillUnmount() { if (this.timer) clearInterval(this.timer); }
+go(s) { this.setState({ step: Math.max(0, Math.min(50, s)) }); }
+renderVals() {
+var self = this;
+var ROW = ['#FF9EC7', '#FFE27A', '#8DE8EC', '#C9B3FF'];
+var ARW = { left: '←', right: '→', up: '↑', down: '↓' };
+var B = [1, 11, 2, 10, 13, 7, 15, 6, 12, 8, 4, 9, 14, 0, 3, 5];
+var P = [8, 12, 13, 7, 15, 4, 3, 8, 12, 15, 11, 2, 4, 3, 9, 5, 8, 12, 15, 9, 5, 6, 10, 4, 3, 11, 9, 5, 6, 8, 12, 15, 14, 13, 5, 9, 7, 5, 9, 6, 11, 10, 8, 11, 10, 7, 6, 10, 11, 12];
+var step = this.state.step;
+var b = B.slice(), dirs = [], snap = null;
+for (var i = 0; i < P.length; i++) {
+if (i === step) snap = b.slice();
+var ti = b.indexOf(P[i]), bi = b.indexOf(0), d = bi - ti;
+dirs.push(d === -1 ? 'left' : d === 1 ? 'right' : d === -4 ? 'up' : 'down');
+b[bi] = P[i]; b[ti] = 0;
+}
+if (!snap) snap = b.slice();
+var done = step >= P.length;
+var nextN = done ? -1 : P[step];
+var color = function (n) { return ROW[Math.floor((n - 1) / 4)]; };
+var tiles = snap.map(function (n, i) {
+var home = n !== 0 && n === i + 1;
+return { n: n, blank: n === 0, next: n === nextN, tile: n !== 0 && n !== nextN, arrow: n === nextN ? ARW[dirs[step]] : '',
+bg: n === 0 ? '' : (home ? '#8EF0A8' : color(n)), label: 'Tile ' + n + (home ? ', in place' : '') + (n === nextN ? ', slide ' + dirs[step] + ' next' : '') };
+});
+var moves = P.map(function (n, i) {
+var st = i < step ? 'done' : i === step ? 'cur' : 'todo';
+return { n: n, arrow: ARW[dirs[i]], label: 'Step ' + (i + 1) + ': slide ' + n + ' ' + dirs[i],
+bg: st === 'cur' ? '#FFF6E5' : st === 'done' ? '#1D1A3A' : '#2A2654', border: st === 'cur' ? '#120F26' : st === 'done' ? '#2A2654' : '#120F26',
+color: st === 'cur' ? '#120F26' : st === 'done' ? '#8C86C0' : color(n), go: function () { self.go(i); } };
+});
+var upcoming = moves.slice(step + 1, step + 7);
+return {
+upcoming: upcoming, hasUpcoming: upcoming.length > 0,
+tiles: tiles, moves: moves, step: step, done: done, notDone: !done, stepNo: step + 1,
+cur: done ? { n: '', arrow: '', dir: '', bg: '' } : { n: nextN, arrow: ARW[dirs[step]], dir: dirs[step], bg: color(nextN) },
+progress: step + ' / 50 done',
+boardLabel: 'Board after ' + step + ' of 50 moves',
+playLabel: this.state.playing ? 'Pause' : 'Auto-play',
+prev: function () { self.go(step - 1); },
+next: function () { self.go(step + 1); },
+scrub: function (e) { self.go(parseInt(e.target.value, 10)); },
+togglePlay: function () {
+if (self.timer) { clearInterval(self.timer); self.timer = null; self.setState({ playing: false }); return; }
+self.timer = setInterval(function () { if (self.state.step >= 50) { clearInterval(self.timer); self.timer = null; self.setState({ playing: false }); } else self.go(self.state.step + 1); }, 700);
+self.setState({ playing: true });
+}
+};
+}
+}
+</script>
+</body>
+</html>

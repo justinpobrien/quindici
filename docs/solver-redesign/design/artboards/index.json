@@ -1,0 +1,40 @@
+{
+  "source": "https://claude.ai/code/artifact/cd1e15f0-93ac-4e26-bb6e-767a59fbc453#page-solver",
+  "artboards": {
+    "Solver-Desktop-Setup.dc.html": {
+      "w": 1280,
+      "h": 2900,
+      "title": "Desktop \u00b7 Copy your board (+ SEO article)",
+      "is_interactive": true
+    },
+    "Solver-Desktop-Unsolvable.dc.html": {
+      "w": 1280,
+      "h": 820,
+      "title": "Desktop \u00b7 Board can't be solved"
+    },
+    "Solver-Desktop-Solution.dc.html": {
+      "w": 1280,
+      "h": 900,
+      "title": "Desktop \u00b7 Step-by-step solution",
+      "is_interactive": true
+    },
+    "Solver-Mobile-Setup.dc.html": {
+      "w": 390,
+      "h": 3700,
+      "title": "Mobile \u00b7 Copy your board (full scroll)",
+      "is_interactive": true
+    },
+    "Solver-Mobile-Unsolvable.dc.html": {
+      "w": 390,
+      "h": 844,
+      "title": "Mobile \u00b7 Board can't be solved"
+    },
+    "Solver-Mobile-Solution.dc.html": {
+      "w": 390,
+      "h": 844,
+      "title": "Mobile \u00b7 Step-by-step solution",
+      "is_interactive": true
+    }
+  },
+  "notes": "Flow: place 15 tiles (drag, or tap a tile to drop it on NEXT) \u2192 board is checked the instant the last tile lands \u2192 Solve turns green, or the can't-be-solved card appears instead. One button, no separate Check step.\n\nBoard code is read-only and fills in live; 'Paste a code' is the escape hatch for people who already have one.\n\nMobile tab bar stays fixed at the bottom; it's left off the full-scroll view."
+}
