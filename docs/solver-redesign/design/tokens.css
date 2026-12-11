@@ -1,0 +1,60 @@
+/* Quindici "80s retro" tokens, lifted from the Solver page designs. */
+@import url("https://fonts.googleapis.com/css2?family=Bungee&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap");
+
+:root {
+  /* surfaces */
+  --q-bg: #1D1A3A;            /* page background */
+  --q-grid-line: #2A2654;     /* 1px background grid, 40px desktop / 32px mobile */
+  --q-panel: #2A2654;         /* board frame, cards, secondary buttons */
+  --q-ink: #120F26;           /* outlines, hard shadows, wells, footer */
+  --q-hover-panel: #3A3470;   /* NEXT cell fill */
+  --q-dashed: #4A4585;        /* empty-cell dashed border */
+  --q-ghost: #3A3470;         /* used tray tile dashed border */
+  --q-ghost-text: #5D57A0;
+
+  /* text */
+  --q-text: #FFF6E5;          /* primary on dark; also "cream" card fill */
+  --q-text-soft: #E4DFFF;     /* body copy on dark */
+  --q-text-muted: #C2BCE8;    /* labels on dark */
+  --q-text-faint: #8C86C0;    /* GAP label, done moves */
+
+  /* tile colors: each tile is colored by the row it belongs in */
+  --q-row-1: #FF9EC7;         /* 1–4  pink */
+  --q-row-2: #FFE27A;         /* 5–8  yellow (also primary accent / H1) */
+  --q-row-3: #8DE8EC;         /* 9–12 cyan (also secondary accent / links) */
+  --q-row-4: #C9B3FF;         /* 13–15 lilac */
+  --q-home: #8EF0A8;          /* tile in its solved spot; solved/success state */
+  --q-warn: #FFB27A;          /* "!" chip on the can't-be-solved card */
+  --q-cream-inset: #F1E6CF;   /* inset box inside cream cards */
+  --q-violet-text: #5B3FBF;   /* eyebrow/link text on cream */
+
+  /* type */
+  --q-font-display: Bungee, "Arial Black", sans-serif;  /* headings, tile numbers, big buttons */
+  --q-font-body: Inter, system-ui, sans-serif;
+  --q-font-mono: "JetBrains Mono", ui-monospace, monospace; /* eyebrows, board code, counters */
+
+  /* shape */
+  --q-border: 3px solid var(--q-ink);
+  --q-shadow-sm: 3px 3px 0 var(--q-ink);
+  --q-shadow: 4px 4px 0 var(--q-ink);
+  --q-shadow-lg: 8px 8px 0 var(--q-ink);
+  --q-radius-tile: 12px;      /* 10px mobile setup, 8px small boards */
+  --q-radius-card: 18px;
+  --q-radius-board: 22px;     /* 18px mobile */
+  --q-tap: 44px;              /* minimum touch target */
+}
+
+/* Highlighted "next to move" tile on the solution board */
+.q-tile--next {
+  border: 3px solid var(--q-text);
+  box-shadow: 0 0 0 3px var(--q-ink), 7px 7px 0 3px var(--q-ink);
+  transform: translate(-3px, -3px);
+}
+
+/* NEXT drop target while entering a board */
+.q-cell--next {
+  background: var(--q-hover-panel);
+  border: 3px dashed var(--q-row-2);
+  box-shadow: 0 0 0 4px rgba(255, 226, 122, 0.18);
+  color: var(--q-row-2);
+}

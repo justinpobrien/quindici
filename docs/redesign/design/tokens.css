@@ -11,6 +11,8 @@
   /* Text */
   --q-text: #FFF6E5;        /* primary text on dark */
   --q-muted: #C2BCE8;       /* secondary text on dark (≥ 7:1 on --q-bg and --q-panel) */
+  --q-text-soft: #E4DFFF;   /* long-form body copy on dark (solver article) */
+  --q-faint: #8C86C0;       /* labels inside dark wells: GAP, finished moves */
 
   /* Row colors: a tile's color is the row it belongs in */
   --q-row-1: #FF9EC7;       /* pink, tiles 1–4 */
@@ -18,6 +20,13 @@
   --q-row-3: #8DE8EC;       /* cyan, tiles 9–12 */
   --q-row-4: #C9B3FF;       /* lavender, tiles 13–15 */
   --q-home: #8EF0A8;        /* green: tile is in its home square; whole board green = solved */
+
+  /* Solver extras (docs/solver-redesign/design/tokens.css) */
+  --q-cursor: #3A3470;      /* NEXT square fill; dashed outline of a tray tile already placed */
+  --q-ghost-text: #5D57A0;  /* number on a tray tile already placed */
+  --q-warn: #FFB27A;        /* "!" chip on the can't-be-solved card */
+  --q-cream-inset: #F1E6CF; /* inset box inside cream cards */
+  --q-violet: #5B3FBF;      /* eyebrow and link text on cream */
 
   /* Semantic accents (reuse the row palette) */
   --q-accent: var(--q-row-2);     /* headings, primary buttons, active nav */

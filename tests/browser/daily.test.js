@@ -126,12 +126,13 @@ const BEFORE = '2026-11-01';
 
         // --- Solver: unlocked after solving here, locked elsewhere
         p = await open(`/solver/?board=${D1.hex}&today=${DAY1}`, {}, ctx);
-        await p.waitForFunction(() => !document.getElementById('moveListWrap').hidden, { timeout: 60000 });
-        check('solver unlocked after solving', /moves/.test(await text(p, '#title')));
+        await p.waitForFunction(() => document.getElementById('solver').dataset.view === 'solution', { timeout: 60000 });
+        check('solver unlocked after solving', /moves/.test(await text(p, '#movesCount')));
         await ctx.close();
         p = await open(`/solver/?board=${D1.hex}&today=${DAY1}`);
         await sleep(500);
-        check('solver locked before solving', (await text(p, '#title')) === 'Locked' && /stays locked/.test(await text(p, '#status')));
+        check('solver locked before solving', (await p.$eval('#solver', m => m.dataset.view)) === 'entry' &&
+            /unlocks once you've solved it/.test(await text(p, '#solveNote')) && await p.$eval('#solveButton', b => b.disabled));
         await p.context.close();
 
         // --- Pretty links (/daily/N), future and past dailies

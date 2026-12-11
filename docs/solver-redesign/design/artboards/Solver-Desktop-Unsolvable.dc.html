@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>15 Puzzle Solver, board can't be solved</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#C2BCE8;text-decoration:none}a:hover{color:#FFF6E5}
+</style>
+</helmet>
+<div style="min-height: 820px; box-sizing: border-box; background-color: #1D1A3A; background-image: linear-gradient(#2A2654 1px, transparent 1px), linear-gradient(90deg, #2A2654 1px, transparent 1px); background-size: 40px 40px; color: #FFF6E5; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column">
+<header style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; padding: 14px 32px; background: #1D1A3A; border-bottom: 3px solid #120F26">
+<a href="Main.dc.html" style="display: flex; align-items: center; gap: 10px; height: 44px; color: #FFF6E5; font: 400 22px Bungee, 'Arial Black', sans-serif"><span style="display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; box-sizing: border-box; border-radius: 8px; background: #FF9EC7; border: 3px solid #120F26; box-shadow: 3px 3px 0 #120F26; color: #120F26; font-size: 15px">15</span>quindici</a>
+<nav aria-label="Main" style="display: flex; gap: 8px; flex-wrap: wrap">
+<a href="Main.dc.html" style="padding: 13px 16px; font-size: 15px; font-weight: 500">Daily</a>
+<a href="Main.dc.html" style="padding: 13px 16px; font-size: 15px; font-weight: 500">Free play</a>
+<a href="Solver-Desktop-Setup.dc.html" aria-current="page" style="padding: 10px 16px; border-radius: 10px; background: #FFE27A; border: 3px solid #120F26; box-shadow: 3px 3px 0 #120F26; color: #120F26; font-size: 15px; font-weight: 600">Solver</a>
+<a href="Desktop-Leaderboard.dc.html" style="padding: 13px 16px; font-size: 15px; font-weight: 500">Leaderboard</a>
+</nav>
+<button aria-label="Keyboard shortcuts" style="width: 44px; height: 44px; border-radius: 10px; border: 3px solid #120F26; background: #8DE8EC; box-shadow: 3px 3px 0 #120F26; color: #120F26; font: 400 16px Bungee, 'Arial Black', sans-serif; cursor: pointer">?</button>
+</header>
+<main style="width: 100%; max-width: 1180px; margin: 0 auto; box-sizing: border-box; padding: 40px 32px; display: flex; flex-direction: column; gap: 32px">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<h1 style="margin: 0; font: 400 44px/1 Bungee, 'Arial Black', sans-serif; color: #FFE27A; text-shadow: 4px 4px 0 #120F26">15 Puzzle Solver</h1>
+</div>
+<section style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 48px">
+<div style="flex: 0 1 440px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; justify-content: space-between; font-size: 14px; color: #C2BCE8"><span>Your puzzle</span><span style="font-family: 'JetBrains Mono', ui-monospace, monospace; color: #FFF6E5">15 of 15 placed</span></div>
+<div role="group" aria-label="Your board, all tiles placed" style="width: 100%; aspect-ratio: 1 / 1; box-sizing: border-box; padding: 14px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(4, minmax(0, 1fr)); gap: 12px; background: #2A2654; border: 3px solid #120F26; border-radius: 22px; box-shadow: 8px 8px 0 #120F26">
+<sc-for list="{{tiles}}" as="t" hint-placeholder-count="16">
+<sc-if value="{{t.blank}}" hint-placeholder-val="{{false}}"><div style="display: flex; align-items: center; justify-content: center; box-sizing: border-box; border-radius: 12px; background: #120F26; border: 3px solid #120F26; color: #8C86C0; font: 500 12px 'JetBrains Mono', ui-monospace, monospace; letter-spacing: 0.06em">GAP</div></sc-if>
+<sc-if value="{{t.tile}}" hint-placeholder-val="{{true}}"><div aria-label="Tile {{t.n}}" style="min-width: 0; display: flex; align-items: center; justify-content: center; box-sizing: border-box; border: 3px solid #120F26; border-radius: 12px; background: {{t.bg}}; box-shadow: 4px 4px 0 #120F26; color: #120F26; font: 400 38px Bungee, 'Arial Black', sans-serif">{{t.n}}</div></sc-if>
+</sc-for>
+</div>
+</div>
+<div style="flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 22px">
+<div role="alert" style="display: flex; flex-direction: column; gap: 14px; padding: 24px 26px; border-radius: 18px; background: #FFF6E5; border: 3px solid #120F26; box-shadow: 6px 6px 0 #120F26; color: #120F26">
+<div style="display: flex; align-items: center; gap: 12px"><span aria-hidden="true" style="display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; flex: none; border-radius: 10px; background: #FFB27A; border: 3px solid #120F26; font: 400 20px Bungee, 'Arial Black', sans-serif">!</span><h2 style="margin: 0; font: 400 24px/1.1 Bungee, 'Arial Black', sans-serif">This board can't be solved</h2></div>
+<p style="margin: 0; font-size: 16px; line-height: 1.55">We checked every tile. From this arrangement, no sequence of slides ever reaches 1 to 15. It's not you: exactly half of all possible boards are like this.</p>
+<div style="display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border-radius: 12px; background: #F1E6CF">
+<div style="font-size: 14px; font-weight: 600">What usually happened</div>
+<ul style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font-size: 15px; line-height: 1.5">
+<li>A tile was copied into the wrong square. Compare the board with your puzzle once more.</li>
+<li>The puzzle was taken apart and put back together. Swap any two tiles on your real puzzle, update the board, and it will solve.</li>
+</ul>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 12px">
+<a href="Solver-Desktop-Setup.dc.html" style="display: flex; align-items: center; height: 48px; padding: 0 18px; box-sizing: border-box; border-radius: 12px; background: #FFE27A; border: 3px solid #120F26; box-shadow: 4px 4px 0 #120F26; color: #120F26; font: 600 15px Inter, system-ui, sans-serif">Edit board</a>
+<button style="height: 48px; padding: 0 18px; box-sizing: border-box; border-radius: 12px; background: #FFF6E5; border: 3px solid #120F26; box-shadow: 4px 4px 0 #120F26; color: #120F26; font: 600 15px Inter, system-ui, sans-serif; cursor: pointer">Swap two tiles</button>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<label for="code" style="font-size: 13px; color: #C2BCE8">Board code</label>
+<input id="code" type="text" readonly value="1b2ad7e6c849f035" style="width: 100%; height: 48px; box-sizing: border-box; padding: 0 14px; border-radius: 12px; border: 3px solid #120F26; background: #120F26; color: #C2BCE8; font: 500 18px 'JetBrains Mono', ui-monospace, monospace; letter-spacing: 0.12em">
+</div>
+<p style="margin: 0; font-size: 14px; line-height: 1.55; color: #C2BCE8">Curious why? Read <a href="Solver-Desktop-Setup.dc.html" style="color: #8DE8EC; text-decoration: underline">Can every 15 puzzle be solved?</a> further down this page.</p>
+</div>
+</section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":820}}'>
+class Component extends DCLogic {
+renderVals() {
+var ROW = ['#FF9EC7', '#FFE27A', '#8DE8EC', '#C9B3FF'];
+var B = [1, 11, 2, 10, 13, 7, 14, 6, 12, 8, 4, 9, 15, 0, 3, 5];
+return { tiles: B.map(function (n, i) { return { n: n, blank: n === 0, tile: n !== 0, bg: n === i + 1 ? '#8EF0A8' : ROW[Math.floor((n - 1) / 4)] }; }) };
+}
+}
+</script>
+</body>
+</html>

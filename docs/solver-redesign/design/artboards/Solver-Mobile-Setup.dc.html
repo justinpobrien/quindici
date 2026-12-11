@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>15 Puzzle Solver on mobile, copy your board</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#C2BCE8;text-decoration:none}a:hover{color:#FFF6E5}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 3700px; box-sizing: border-box; background-color: #1D1A3A; background-image: linear-gradient(#2A2654 1px, transparent 1px), linear-gradient(90deg, #2A2654 1px, transparent 1px); background-size: 32px 32px; color: #FFF6E5; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column">
+<header style="display: flex; align-items: center; justify-content: space-between; padding: 8px 16px; background: #1D1A3A; border-bottom: 3px solid #120F26">
+<a href="Mobile-Start.dc.html" style="display: flex; align-items: center; gap: 10px; height: 44px; color: #FFF6E5; font: 400 19px Bungee, 'Arial Black', sans-serif"><span style="display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; box-sizing: border-box; border-radius: 8px; background: #FF9EC7; border: 3px solid #120F26; box-shadow: 3px 3px 0 #120F26; color: #120F26; font-size: 13px">15</span>quindici</a>
+<button aria-label="How to play" style="width: 44px; height: 44px; border-radius: 10px; border: 3px solid #120F26; background: #8DE8EC; box-shadow: 3px 3px 0 #120F26; color: #120F26; font: 400 16px Bungee, 'Arial Black', sans-serif; cursor: pointer">?</button>
+</header>
+<main style="display: flex; flex-direction: column; gap: 22px; padding: 22px 16px 0">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="font: 500 12px 'JetBrains Mono', ui-monospace, monospace; letter-spacing: 0.08em; color: #8DE8EC">FREE ONLINE TOOL</div>
+<h1 style="margin: 0; font: 400 32px/1.1 Bungee, 'Arial Black', sans-serif; color: #FFE27A; text-shadow: 3px 3px 0 #120F26">15 Puzzle Solver</h1>
+<p style="margin: 0; font-size: 16px; line-height: 1.5; color: #E4DFFF">Copy your real puzzle onto the board. We check it can be solved, then show you the shortest way to finish it.</p>
+</div>
+<div style="display: flex; justify-content: space-between; font-size: 13px; color: #C2BCE8"><span>Your puzzle</span><span style="font-family: 'JetBrains Mono', ui-monospace, monospace; color: #FFF6E5">{{placedLabel}}</span></div>
+<div role="grid" aria-label="Your board, 4 by 4" style="width: 100%; aspect-ratio: 1 / 1; box-sizing: border-box; padding: 10px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(4, minmax(0, 1fr)); gap: 8px; background: #2A2654; border: 3px solid #120F26; border-radius: 18px; box-shadow: 6px 6px 0 #120F26; margin-top: -10px">
+<sc-for list="{{cells}}" as="c" hint-placeholder-count="16">
+<sc-if value="{{c.tile}}" hint-placeholder-val="{{false}}"><button aria-label="{{c.label}}" onClick="{{c.click}}" style="min-width: 0; padding: 0; display: flex; align-items: center; justify-content: center; box-sizing: border-box; border: 3px solid #120F26; border-radius: 10px; background: {{c.bg}}; box-shadow: 3px 3px 0 #120F26; color: #120F26; font: 400 30px Bungee, 'Arial Black', sans-serif; cursor: pointer">{{c.n}}</button></sc-if>
+<sc-if value="{{c.blank}}" hint-placeholder-val="{{false}}"><button aria-label="{{c.label}}" onClick="{{c.click}}" style="min-width: 0; padding: 0; box-sizing: border-box; border-radius: 10px; background: #120F26; border: 3px solid #120F26; color: #8C86C0; font: 500 11px 'JetBrains Mono', ui-monospace, monospace; cursor: pointer">GAP</button></sc-if>
+<sc-if value="{{c.cursor}}" hint-placeholder-val="{{false}}"><button aria-label="{{c.label}}" onClick="{{c.click}}" style="min-width: 0; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; box-sizing: border-box; border-radius: 10px; background: #3A3470; border: 3px dashed #FFE27A; color: #FFE27A; font: 500 11px 'JetBrains Mono', ui-monospace, monospace; cursor: pointer"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M11 4v14M4 11h14"></path></svg>NEXT</button></sc-if>
+<sc-if value="{{c.empty}}" hint-placeholder-val="{{true}}"><button aria-label="{{c.label}}" onClick="{{c.click}}" style="min-width: 0; padding: 0; box-sizing: border-box; border-radius: 10px; background: #1D1A3A; border: 3px dashed #4A4585; cursor: pointer"></button></sc-if>
+</sc-for>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="font-size: 14px; color: #E4DFFF"><strong style="color: #FFF6E5">Tap the tile</strong> that sits on <span style="color: #FFE27A">NEXT</span> in your puzzle.</div>
+<div role="group" aria-label="Tiles to place" style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; padding: 10px; box-sizing: border-box; background: #120F26; border-radius: 16px">
+<sc-for list="{{tray}}" as="t" hint-placeholder-count="15">
+<sc-if value="{{t.free}}" hint-placeholder-val="{{true}}"><button aria-label="Place tile {{t.n}}" onClick="{{t.click}}" style="height: 56px; min-width: 0; padding: 0; box-sizing: border-box; border: 3px solid #120F26; border-radius: 10px; background: {{t.bg}}; box-shadow: 3px 3px 0 #0A0818; color: #120F26; font: 400 22px Bungee, 'Arial Black', sans-serif; cursor: pointer">{{t.n}}</button></sc-if>
+<sc-if value="{{t.used}}" hint-placeholder-val="{{false}}"><div aria-label="Tile {{t.n}}, placed" style="height: 56px; display: flex; align-items: center; justify-content: center; box-sizing: border-box; border: 2px dashed #3A3470; border-radius: 10px; color: #5D57A0; font: 400 18px Bungee, 'Arial Black', sans-serif">{{t.n}}</div></sc-if>
+</sc-for>
+</div>
+<div style="display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 8px">
+<button onClick="{{markGap}}" style="height: 44px; padding: 0 8px; box-sizing: border-box; border-radius: 12px; background: #2A2654; border: 3px solid #120F26; box-shadow: 3px 3px 0 #120F26; color: #FFF6E5; font: 600 13px Inter, system-ui, sans-serif; cursor: pointer">Gap goes here</button>
+<button onClick="{{undo}}" style="height: 44px; padding: 0 8px; box-sizing: border-box; border-radius: 12px; background: #2A2654; border: 3px solid #120F26; box-shadow: 3px 3px 0 #120F26; color: #FFF6E5; font: 600 13px Inter, system-ui, sans-serif; cursor: pointer">Undo</button>
+<button onClick="{{clear}}" style="height: 44px; padding: 0 8px; box-sizing: border-box; border-radius: 12px; background: #2A2654; border: 3px solid #120F26; box-shadow: 3px 3px 0 #120F26; color: #FFF6E5; font: 600 13px Inter, system-ui, sans-serif; cursor: pointer">Clear</button>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; justify-content: space-between; align-items: center"><label for="code" style="font-size: 13px; color: #C2BCE8">Board code</label><button style="height: 36px; padding: 0; border: 0; background: none; color: #8DE8EC; font: 600 13px Inter, system-ui, sans-serif; cursor: pointer">Paste a code</button></div>
+<input id="code" type="text" readonly value="{{code}}" style="width: 100%; height: 46px; box-sizing: border-box; padding: 0 12px; border-radius: 12px; border: 3px solid #120F26; background: #120F26; color: #C2BCE8; font: 500 16px 'JetBrains Mono', ui-monospace, monospace; letter-spacing: 0.1em">
+</div>
+<sc-if value="{{notFull}}" hint-placeholder-val="{{true}}">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<button disabled style="height: 56px; box-sizing: border-box; border-radius: 14px; background: #2A2654; border: 3px solid #120F26; color: #C2BCE8; font: 400 18px Bungee, 'Arial Black', sans-serif">Solve</button>
+<p style="margin: 0; font-size: 13px; color: #C2BCE8; text-align: center">{{remainingLabel}}. We check it the moment the last one lands.</p>
+</div>
+</sc-if>
+<sc-if value="{{ok}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="font-size: 14px; font-weight: 600; color: #8EF0A8">Board checked. This one can be solved.</div>
+<a href="Solver-Mobile-Solution.dc.html" style="display: flex; align-items: center; justify-content: center; height: 56px; box-sizing: border-box; border-radius: 14px; background: #8EF0A8; border: 3px solid #120F26; box-shadow: 4px 4px 0 #120F26; color: #120F26; font: 400 18px Bungee, 'Arial Black', sans-serif">Solve</a>
+</div>
+</sc-if>
+<sc-if value="{{bad}}" hint-placeholder-val="{{false}}">
+<a href="Solver-Mobile-Unsolvable.dc.html" role="alert" style="display: flex; flex-direction: column; gap: 6px; padding: 16px; border-radius: 14px; background: #FFF6E5; border: 3px solid #120F26; box-shadow: 4px 4px 0 #120F26; color: #120F26"><span style="font: 400 16px Bungee, 'Arial Black', sans-serif">This board can't be solved</span><span style="font-size: 14px; line-height: 1.45">Check each tile against your puzzle. Tap for what to do next.</span></a>
+</sc-if>
+<article style="display: flex; flex-direction: column; gap: 36px; padding: 40px 0 48px; margin-top: 14px; border-top: 3px solid #120F26">
+<section style="display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font: 400 22px/1.2 Bungee, 'Arial Black', sans-serif; color: #8DE8EC">How to use the 15 puzzle solver</h2>
+<ol style="margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; font-size: 16px; line-height: 1.55; color: #E4DFFF">
+<li><strong style="color: #FFF6E5">Copy your puzzle.</strong> Tap the tile that sits on the highlighted square. The highlight moves left to right, row by row.</li>
+<li><strong style="color: #FFF6E5">Leave the gap.</strong> Tap Gap goes here, or just skip it. After 15 tiles, the last open square becomes the gap.</li>
+<li><strong style="color: #FFF6E5">Check and solve.</strong> We check the board as soon as it's full. Tap Solve and follow along.</li>
+</ol>
+</section>
+<section style="display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font: 400 22px/1.2 Bungee, 'Arial Black', sans-serif; color: #8DE8EC">Can every 15 puzzle be solved?</h2>
+<p style="margin: 0; font-size: 16px; line-height: 1.55; color: #E4DFFF">No. Of the roughly 20.9 trillion ways to arrange the tiles, exactly half can never be solved by sliding. Every slide changes the tile order in a predictable way, called parity, so a board on the wrong side of that line stays there.</p>
+<p style="margin: 0; font-size: 16px; line-height: 1.55; color: #E4DFFF">Puzzle maker Sam Loyd is said to have offered $1,000 to anyone who could fix a board with only 14 and 15 swapped. Nobody ever collected.</p>
+<p style="margin: 0; font-size: 16px; line-height: 1.55; color: #E4DFFF">If your board can't be solved, check each tile first. If it still fails, the puzzle was probably taken apart and rebuilt. Swapping any two tiles makes it solvable again.</p>
+</section>
+<section style="display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font: 400 22px/1.2 Bungee, 'Arial Black', sans-serif; color: #8DE8EC">How to solve a 15 puzzle by hand</h2>
+<p style="margin: 0; font-size: 16px; line-height: 1.55; color: #E4DFFF">Work from the top down and never undo a finished row.</p>
+<sc-for list="{{phases}}" as="p" hint-placeholder-count="3">
+<div style="display: flex; gap: 14px; padding: 14px; box-sizing: border-box; background: #2A2654; border: 3px solid #120F26; border-radius: 14px; box-shadow: 4px 4px 0 #120F26">
+<div aria-hidden="true" style="flex: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; width: 84px; align-self: flex-start">
+<sc-for list="{{p.cells}}" as="m" hint-placeholder-count="16"><div style="height: 19px; border-radius: 4px; background: {{m.bg}}; border: 2px solid #120F26; box-sizing: border-box"></div></sc-for>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
+<h3 style="margin: 0; font-size: 16px; font-weight: 600; color: #FFF6E5">{{p.title}}</h3>
+<p style="margin: 0; font-size: 14px; line-height: 1.5; color: #E4DFFF">{{p.body}}</p>
+</div>
+</div>
+</sc-for>
+<p style="margin: 0; font-size: 16px; line-height: 1.55; color: #E4DFFF">This always works on a solvable board, but it rarely finds the shortest route. That's what the solver is for.</p>
+</section>
+<section style="display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font: 400 22px/1.2 Bungee, 'Arial Black', sans-serif; color: #8DE8EC">How many moves does it take?</h2>
+<p style="margin: 0; font-size: 16px; line-height: 1.55; color: #E4DFFF">Solved perfectly, a randomly mixed 15 puzzle usually takes around 50 to 55 moves, and no board ever needs more than 80. By hand it often takes well over 100. The solver always finds the true minimum for your board.</p>
+</section>
+<section style="display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font: 400 22px/1.2 Bungee, 'Arial Black', sans-serif; color: #8DE8EC">Questions</h2>
+<div style="display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; border-radius: 14px; background: #2A2654; border: 3px solid #120F26">
+<h3 style="margin: 0; font-size: 16px; font-weight: 600; color: #FFF6E5">My puzzle has a picture, not numbers.</h3>
+<p style="margin: 0; font-size: 15px; line-height: 1.5; color: #E4DFFF">Number each piece by where it belongs in the finished picture: 1 to 4 across the top, 5 to 8 across the second row, and so on, with the bottom-right square empty.</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; border-radius: 14px; background: #2A2654; border: 3px solid #120F26">
+<h3 style="margin: 0; font-size: 16px; font-weight: 600; color: #FFF6E5">Which way do I slide each tile?</h3>
+<p style="margin: 0; font-size: 15px; line-height: 1.5; color: #E4DFFF">Each step names one tile and an arrow. Slide that tile in the arrow's direction, into the gap beside it.</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; border-radius: 14px; background: #2A2654; border: 3px solid #120F26">
+<h3 style="margin: 0; font-size: 16px; font-weight: 600; color: #FFF6E5">Can I save or share a board?</h3>
+<p style="margin: 0; font-size: 15px; line-height: 1.5; color: #E4DFFF">Every board gets a code and a link. Copy either to come back later or send it to a friend.</p>
+</div>
+</section>
+</article>
+</main>
+<footer style="margin-top: auto; display: flex; flex-direction: column; gap: 12px; padding: 20px 16px 28px; background: #120F26; font-size: 14px; color: #C2BCE8">
+<span><span style="font-family: Bungee, 'Arial Black', sans-serif; color: #FFF6E5">quindici</span> · the 15 puzzle, daily</span>
+<nav aria-label="Footer" style="display: flex; gap: 18px; flex-wrap: wrap"><a href="Mobile-Start.dc.html">Daily</a><a href="Mobile-Start.dc.html">Free play</a><a href="Solver-Mobile-Setup.dc.html">15 puzzle solver</a><a href="Mobile-Leaderboard.dc.html">Ranks</a></nav>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":3700}}'>
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = { board: [1, 11, 2, 10, 13, 7, 15, 6, 12, null, null, null, null, null, null, null], cursor: 9, history: [] };
+}
+nextOpen(board, from) {
+for (var k = 1; k <= 16; k++) { var j = (from + k) % 16; if (board[j] === null) return j; }
+return -1;
+}
+commit(board, cursorFrom) {
+var c = board[cursorFrom] === null ? cursorFrom : this.nextOpen(board, cursorFrom);
+this.setState({ board: board, cursor: c, history: this.state.history.concat([this.state.board]) });
+}
+place(n, i) {
+var b = this.state.board.slice();
+var old = b.indexOf(n);
+if (old !== -1) b[old] = null;
+if (n === 0) { var g = b.indexOf(0); if (g !== -1) b[g] = null; }
+b[i] = n;
+this.commit(b, i);
+}
+renderVals() {
+var self = this;
+var ROW = ['#FF9EC7', '#FFE27A', '#8DE8EC', '#C9B3FF'];
+var b = this.state.board;
+var cur = this.state.cursor;
+var count = b.filter(function (v) { return v > 0; }).length;
+var full = count === 15;
+var fin = b.map(function (v) { return v === null ? 0 : v; });
+var solvable = false;
+if (full) {
+var a = fin.filter(function (v) { return v; });
+var inv = 0;
+for (var i = 0; i < 15; i++) for (var j = i + 1; j < 15; j++) if (a[i] > a[j]) inv++;
+solvable = (inv + (3 - Math.floor(fin.indexOf(0) / 4))) % 2 === 0;
+}
+var cells = b.map(function (v, i) {
+var over = function (e) { e.preventDefault(); };
+var drop = function (e) { e.preventDefault(); var n = parseInt(e.dataTransfer.getData('text/plain'), 10); if (!isNaN(n)) self.place(n, i); };
+var pos = 'row ' + (Math.floor(i / 4) + 1) + ', column ' + (i % 4 + 1);
+if (v > 0) {
+var home = v === i + 1;
+return { tile: true, n: v, bg: home ? '#8EF0A8' : ROW[Math.floor((v - 1) / 4)], label: 'Tile ' + v + ', ' + pos, over: over, drop: drop,
+drag: function (e) { e.dataTransfer.setData('text/plain', String(v)); },
+click: function () { var nb = b.slice(); nb[i] = null; self.setState({ board: nb, cursor: i, history: self.state.history.concat([b]) }); } };
+}
+if (v === 0) return { blank: true, label: 'Gap, ' + pos, over: over, drop: drop, click: function () { var nb = b.slice(); nb[i] = null; self.setState({ board: nb, cursor: i, history: self.state.history.concat([b]) }); } };
+var isCur = !full && i === cur;
+return { cursor: isCur, empty: !isCur && !full, blank: full, label: (isCur ? 'Next square, ' : 'Empty square, ') + pos, over: over, drop: drop, click: function () { self.setState({ cursor: i }); } };
+});
+var tray = [];
+for (var n = 1; n <= 15; n++) (function (n) {
+var used = b.indexOf(n) !== -1;
+tray.push({ n: n, free: !used, used: used, bg: ROW[Math.floor((n - 1) / 4)],
+click: function () { if (self.state.cursor !== -1) self.place(n, self.state.cursor); },
+drag: function (e) { e.dataTransfer.setData('text/plain', String(n)); } });
+})(n);
+var code = b.map(function (v) { return v === null ? '·' : v.toString(16); }).join('');
+if (full) code = fin.map(function (v) { return v.toString(16); }).join('');
+var PH = [
+{ title: '1. Top row', body: 'Place 1 and 2. Then park 4 where 3 belongs, bring 3 right under it, and roll both into the corner together.', on: [0, 1, 2, 3], done: [] },
+{ title: '2. Second row', body: 'Same trick for 5 to 8: place 5 and 6, then 7 and 8 as a pair. Leave the top row alone.', on: [4, 5, 6, 7], done: [0, 1, 2, 3] },
+{ title: '3. Last two rows', body: 'Go column by column: pair 9 with 13, then 10 with 14. Cycle 11, 12 and 15 around the last box.', on: [8, 9, 10, 12, 13, 14, 11, 15], done: [0, 1, 2, 3, 4, 5, 6, 7] }
+];
+var phases = PH.map(function (p) {
+return { title: p.title, body: p.body, cells: Array.from({ length: 16 }, function (_, k) {
+var hi = p.on.indexOf(k) !== -1 && k !== 15, dn = p.done.indexOf(k) !== -1;
+return { n: hi || dn ? k + 1 : '', bg: dn ? '#8EF0A8' : (hi ? ROW[Math.floor(k / 4)] : '#1D1A3A') };
+}) };
+});
+return {
+cells: cells, tray: tray, code: code, phases: phases,
+placedLabel: count + ' of 15 placed',
+notFull: !full, ok: full && solvable, bad: full && !solvable,
+remainingLabel: 'Place ' + (15 - count) + ' more tile' + (15 - count === 1 ? '' : 's'),
+markGap: function () { if (self.state.cursor !== -1) self.place(0, self.state.cursor); },
+undo: function () { var h = self.state.history; if (!h.length) return; var prev = h[h.length - 1]; self.setState({ board: prev, cursor: self.nextOpen(prev, -1), history: h.slice(0, -1) }); },
+clear: function () { self.setState({ board: Array(16).fill(null), cursor: 0, history: self.state.history.concat([b]) }); }
+};
+}
+}
+</script>
+</body>
+</html>
