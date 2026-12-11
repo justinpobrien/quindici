@@ -202,6 +202,38 @@ async function noSideScroll(p) {
         check('bad link: entry with an error', (await view(p)) === 'entry' && /isn't valid/.test(await text(p, '#codeError')));
         await p.context.close();
 
+        // --- Today's daily card under the solution
+        const D = H.boards[30];
+        const dailyUrl = `/solver/?board=${SAMPLE}&today=${D.date}`;
+        const dailyReady = (p) => p.waitForFunction(() => !document.getElementById('dailyCard').hidden, { timeout: 30000 });
+        p = await open(dailyUrl);
+        await dailyReady(p);
+        check('daily card: play today\'s daily', (await text(p, '#dailyTitle')) === `Daily No. ${D.n}` && new RegExp(`par is ${D.par} moves`).test(await text(p, '#dailyLine')) &&
+            (await text(p, '#dailyGo')) === "Play today's daily" && (await p.$eval('#dailyGo', a => a.getAttribute('href'))) === '../');
+        check('daily card: shown event', await p.evaluate((n) => window.dataLayer.some(a => a[0] === 'event' && a[1] === 'solver_daily_prompt_shown' && a[2].n === n && a[2].state === 'play'), D.n));
+        await p.evaluate(() => document.getElementById('dailyGo').addEventListener('click', e => e.preventDefault()));
+        await p.click('#dailyGo');
+        check('daily card: click event', await p.evaluate(() => window.dataLayer.some(a => a[0] === 'event' && a[1] === 'solver_daily_prompt_clicked' && a[2].state === 'play')));
+
+        await p.evaluate((n) => localStorage.setItem('quindici.v1', JSON.stringify({ results: {}, inProgress: { n, board: [], moves: 3 }, streak: { current: 0, best: 0, lastN: null } })), D.n);
+        await p.reload({ waitUntil: 'networkidle0' });
+        await dailyReady(p);
+        check('daily card: resume a started daily', (await text(p, '#dailyGo')) === 'Resume the daily');
+
+        await p.evaluate((n) => localStorage.setItem('quindici.v1', JSON.stringify({ results: { [n]: { moves: 52, hints: 0, seconds: 90, score: 900 } }, inProgress: null, streak: { current: 4, best: 4, lastN: n } })), D.n);
+        await p.reload({ waitUntil: 'networkidle0' });
+        await dailyReady(p);
+        check('daily card: solved shows moves, par and streak', (await text(p, '#dailyTitle')) === `Daily No. ${D.n}: 52 moves` &&
+            (await text(p, '#dailyLine')).startsWith(`Par was ${D.par}. Your streak is 4 days.`) &&
+            (await p.$eval('#dailyGo', a => a.getAttribute('href'))) === '../leaderboard/');
+        await p.context.close();
+
+        p = await open(`/solver/?board=${SAMPLE}&today=2026-01-01`);
+        await p.waitForFunction(() => document.getElementById('solver').dataset.view === 'solution', { timeout: 30000 });
+        await sleep(300);
+        check('daily card: hidden when there is no daily', await p.$eval('#dailyCard', c => c.hidden));
+        await p.context.close();
+
         // --- Phones: tap to place, one column, next six moves only
         p = await open('/solver/', { w: 390, h: 844, phone: true });
         await p.tap('#tray [data-tile="1"]');

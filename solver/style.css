@@ -432,6 +432,26 @@ a.btn-dark:hover { color: var(--q-text); }
 
 .solution-actions { display: flex; flex-wrap: wrap; gap: 12px; }
 
+/* Today's daily: the nudge from a finished solution to the game */
+.daily-card {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 18px 20px;
+    border: var(--q-border);
+    border-radius: var(--q-radius-card);
+    background: var(--q-panel);
+    box-shadow: 5px 5px 0 var(--q-ink);
+}
+.daily-card[hidden] { display: none; }
+.daily-text { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; }
+.daily-eyebrow { font: 500 12px var(--q-font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--q-pace); }
+.daily-card[data-state="solved"] .daily-eyebrow { color: var(--q-home); }
+.daily-title { font: 400 20px/1.15 var(--q-font-display); color: var(--q-accent); }
+.daily-line { font-size: 14px; line-height: 1.5; color: var(--q-muted); }
+.daily-go { flex: none; height: 48px; padding: 0 18px; box-shadow: var(--q-shadow-sm); font-size: 15px; }
+.daily-card[data-state="solved"] .daily-go { background: var(--q-secondary); }
+
 /* ---------- article ---------- */
 
 .solver-article {
@@ -610,6 +630,8 @@ a.btn-dark:hover { color: var(--q-text); }
     .upcoming[hidden] { display: none; }
     .solution-actions { order: 8; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
     .solution-actions .q-btn { padding: 0 6px; font-size: 13px; }
+    .daily-card { order: 8; flex-direction: column; align-items: stretch; gap: 12px; padding: 16px; }
+    .daily-title { font-size: 18px; }
     .solver[data-view="solution"] .solver-article { order: 9; }
 
     .solver-article { gap: 36px; margin-top: 14px; padding: 40px 0 48px; }
