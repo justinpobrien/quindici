@@ -1,0 +1,23 @@
+{
+  "id": "/",
+  "name": "Quindici: Daily 15 Puzzle",
+  "short_name": "Quindici",
+  "description": "A daily 15 puzzle. Everyone gets the same board each day, scored against the shortest possible solution. Free play, hints, and an optimal solver too.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1D1A3A",
+  "theme_color": "#1D1A3A",
+  "categories": ["games", "puzzle"],
+  "icons": [
+    { "src": "/assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Today's daily", "short_name": "Daily", "url": "/", "icons": [{ "src": "/assets/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "15 Puzzle Solver", "short_name": "Solver", "url": "/solver/", "icons": [{ "src": "/assets/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Leaderboard", "short_name": "Leaderboard", "url": "/leaderboard/", "icons": [{ "src": "/assets/icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

@@ -63,3 +63,6 @@ jobs:
 
       - name: Solver browser tests
         run: node tests/browser/solver.test.js
+
+      - name: Installable app (PWA) browser tests
+        run: node tests/browser/pwa.test.js
