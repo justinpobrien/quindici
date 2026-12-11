@@ -103,6 +103,7 @@ Here is the GIF for board `7586ac3f0b1294ed` (48 moves):
 - **Solver**: IDA\* in a Web Worker (`solver/solverWorker.js`), shared by the solver page, hints and free-play par. The solver page's board entry state is `solver/entry.js`.
 - **Daily boards**: precomputed in `daily/boards.json`, each with its par and an optimal solution.
 - **Leaderboard**: a Firebase Cloud Function with Firestore (`functions/`, see `functions/README.md`).
+- **Installable app (PWA)**: `manifest.webmanifest` plus a service worker (`sw.js`, registered by `js/pwa.js`). Pages and files come from the network first and fall back to the last cached copy offline, so the daily, free play and the solver all work without a connection; the leaderboard needs one. Add a new page's files to `SHELL` in `sw.js` and bump `VERSION`. The icons in `assets/icons/` are drawn by `scripts/make-icons.js`.
 
 # **Running Locally**
 
@@ -121,7 +122,7 @@ Then open http://localhost:8000. A local server is required, because the daily b
 - Tests (all run on every pull request by `.github/workflows/test.yml`):
   - `node --test tests/scoring.test.js tests/solver.test.js`
   - in `functions/`: `npm test` (unit) and `npm run test:emulator` (API against the emulators)
-  - in `tests/`: `npm install`, then `npm run test:daily`, `npm run test:solver` and `npm run test:leaderboard` (headless Chrome; the leaderboard suite starts the emulators)
+  - in `tests/`: `npm install`, then `npm run test:daily`, `npm run test:solver`, `npm run test:pwa` and `npm run test:leaderboard` (headless Chrome; the leaderboard suite starts the emulators)
 - Local emulators use the `demo-quindici` project, which needs no login and never touches production. They read `functions/.secret.local` (`TOKEN_SECRET=anything`) and `functions/.env.local` (`QUINDICI_RELEASE_OFFSET_MS=34560000000`, so every daily counts as released).
 
 ## Upkeep: the daily boards

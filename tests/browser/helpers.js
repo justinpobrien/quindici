@@ -7,7 +7,7 @@ const puppeteer = require('puppeteer-core');
 const ROOT = path.join(__dirname, '..', '..');
 const TYPES = {
     '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json',
-    '.png': 'image/png', '.jpg': 'image/jpeg', '.gif': 'image/gif', '.mp4': 'video/mp4', '.svg': 'image/svg+xml',
+    '.png': 'image/png', '.jpg': 'image/jpeg', '.gif': 'image/gif', '.mp4': 'video/mp4', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json',
 };
 
 // Serves the repo like Netlify does: /dir/ → /dir/index.html, and /daily/N → /index.html (see _redirects).
@@ -71,6 +71,9 @@ async function opener(browser, base, errors) {
         if (o.reduced !== false) await p.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
         await p.goto(base + url, { waitUntil: 'networkidle0' });
         await p.evaluate(() => document.fonts.ready);
+        // Let the service worker (js/pwa.js) finish installing, so closing the context never
+        // races its install.
+        await p.evaluate(() => 'serviceWorker' in navigator && Promise.race([navigator.serviceWorker.ready, new Promise(r => setTimeout(r, 5000))]));
         p.context = context;
         return p;
     };
