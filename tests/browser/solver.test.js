@@ -216,12 +216,13 @@ async function noSideScroll(p) {
         check('daily card: click event', await p.evaluate(() => window.dataLayer.some(a => a[0] === 'event' && a[1] === 'solver_daily_prompt_clicked' && a[2].state === 'play')));
 
         await p.evaluate((n) => localStorage.setItem('quindici.v1', JSON.stringify({ results: {}, inProgress: { n, board: [], moves: 3 }, streak: { current: 0, best: 0, lastN: null } })), D.n);
-        await p.reload({ waitUntil: 'networkidle0' });
+        // Reopen the full URL: the page tidies it to ?board= only, which would drop the ?today= override.
+        await p.goto(base + dailyUrl, { waitUntil: 'networkidle0' });
         await dailyReady(p);
         check('daily card: resume a started daily', (await text(p, '#dailyGo')) === 'Resume the daily');
 
         await p.evaluate((n) => localStorage.setItem('quindici.v1', JSON.stringify({ results: { [n]: { moves: 52, hints: 0, seconds: 90, score: 900 } }, inProgress: null, streak: { current: 4, best: 4, lastN: n } })), D.n);
-        await p.reload({ waitUntil: 'networkidle0' });
+        await p.goto(base + dailyUrl, { waitUntil: 'networkidle0' });
         await dailyReady(p);
         check('daily card: solved shows moves, par and streak', (await text(p, '#dailyTitle')) === `Daily No. ${D.n}: 52 moves` &&
             (await text(p, '#dailyLine')).startsWith(`Par was ${D.par}. Your streak is 4 days.`) &&
