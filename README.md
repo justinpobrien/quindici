@@ -103,6 +103,7 @@ Here is the GIF for board `7586ac3f0b1294ed` (48 moves):
 - **Solver**: IDA\* in a Web Worker (`solver/solverWorker.js`), shared by the solver page, hints and free-play par. The solver page's board entry state is `solver/entry.js`.
 - **Daily boards**: precomputed in `daily/boards.json`, each with its par and an optimal solution.
 - **Leaderboard**: a Firebase Cloud Function with Firestore (`functions/`, see `functions/README.md`).
+- **Markdown for agents**: a request with `Accept: text/markdown` for `/`, `/daily/N`, `/solver/` or `/leaderboard/` gets a Markdown version of the page (`Content-Type: text/markdown`, plus an `x-markdown-tokens` estimate) from a Netlify Edge Function (`netlify/edge-functions/markdown.js`); browsers get HTML as usual. The Markdown is built from the pages' HTML into `markdown/` by `node scripts/make-markdown.js`; rerun it after changing page copy (CI fails if it's out of date).
 - **Installable app (PWA)**: `manifest.webmanifest` plus a service worker (`sw.js`, registered by `js/pwa.js`). Pages and files come from the network first and fall back to the last cached copy offline, so the daily, free play and the solver all work without a connection; the leaderboard needs one. Add a new page's files to `SHELL` in `sw.js` and bump `VERSION`. The icons in `assets/icons/` are drawn by `scripts/make-icons.js`.
 
 # **Running Locally**
@@ -120,7 +121,7 @@ Then open http://localhost:8000. A local server is required, because the daily b
 - URLs: `/` today's daily, `/daily/N` a specific daily (past ones are practice), `/?mode=free` free play, `/?board=<hex>` free play on a given board. `/daily/N` is a Netlify rewrite (`_redirects`), so on a plain local server use `/?daily=N` instead; older `?daily=N` links still work everywhere.
 - Local results, streaks and the in-progress daily are stored in `localStorage` under `quindici.v1`.
 - Tests (all run on every pull request by `.github/workflows/test.yml`):
-  - `node --test tests/scoring.test.js tests/solver.test.js`
+  - `node --test tests/scoring.test.js tests/solver.test.js tests/markdown.test.js`
   - in `functions/`: `npm test` (unit) and `npm run test:emulator` (API against the emulators)
   - in `tests/`: `npm install`, then `npm run test:daily`, `npm run test:solver`, `npm run test:pwa` and `npm run test:leaderboard` (headless Chrome; the leaderboard suite starts the emulators)
 - Local emulators use the `demo-quindici` project, which needs no login and never touches production. They read `functions/.secret.local` (`TOKEN_SECRET=anything`) and `functions/.env.local` (`QUINDICI_RELEASE_OFFSET_MS=34560000000`, so every daily counts as released).
