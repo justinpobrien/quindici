@@ -1,0 +1,86 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Quindici leaderboard API (read-only)",
+    "version": "1.0.0",
+    "summary": "Public scores for Quindici's daily 15 puzzle.",
+    "description": "Read-only access to the daily leaderboards at https://quindici.io/leaderboard/. Each daily puzzle has a number N; No. 1 was 2026-11-11 and a new one comes out each midnight. Scores run 0 to 1000. Only the endpoints listed here are public.",
+    "license": { "name": "MIT", "identifier": "MIT" }
+  },
+  "externalDocs": { "url": "https://quindici.io/api/leaderboard.md" },
+  "servers": [{ "url": "https://us-central1-quindici-io.cloudfunctions.net/api" }],
+  "paths": {
+    "/daily/{n}/leaderboard": {
+      "get": {
+        "operationId": "getLeaderboard",
+        "summary": "Top scores for a daily, or the week ending on it",
+        "parameters": [
+          { "name": "n", "in": "path", "required": true, "description": "Daily puzzle number (1 is 2026-11-11).", "schema": { "type": "integer", "minimum": 1 } },
+          { "name": "range", "in": "query", "description": "today: that daily's scores. week: each player's total over the 7 dailies ending at n.", "schema": { "type": "string", "enum": ["today", "week"], "default": "today" } },
+          { "name": "limit", "in": "query", "description": "Rows to return.", "schema": { "type": "integer", "minimum": 1, "maximum": 50, "default": 10 } },
+          { "name": "distribution", "in": "query", "description": "Pass 0 to leave out buckets (range=today only).", "schema": { "type": "string", "enum": ["0", "1"], "default": "1" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "The leaderboard. Tied scores share a rank.",
+            "content": { "application/json": { "schema": { "oneOf": [ { "$ref": "#/components/schemas/Today" }, { "$ref": "#/components/schemas/Week" } ] } } }
+          },
+          "403": { "description": "That daily is not out yet.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+          "404": { "description": "No such daily.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Today": {
+        "type": "object",
+        "required": ["range", "n", "par", "rows", "total"],
+        "properties": {
+          "range": { "const": "today" },
+          "n": { "type": "integer" },
+          "par": { "type": "integer", "description": "Moves in the shortest known solution." },
+          "rows": { "type": "array", "items": { "$ref": "#/components/schemas/DayRow" } },
+          "you": { "type": "null" },
+          "total": { "type": "integer", "description": "Players who finished this daily." },
+          "buckets": { "type": ["array", "null"], "items": { "type": "integer" }, "description": "Player counts in ten score bands: 0-99, 100-199, ... 900-1000." }
+        }
+      },
+      "Week": {
+        "type": "object",
+        "required": ["range", "n", "from", "rows", "total"],
+        "properties": {
+          "range": { "const": "week" },
+          "n": { "type": "integer" },
+          "from": { "type": "integer", "description": "First daily in the week." },
+          "rows": { "type": "array", "items": { "$ref": "#/components/schemas/WeekRow" } },
+          "you": { "type": "null" },
+          "total": { "type": "integer", "description": "Players with at least one score that week." }
+        }
+      },
+      "DayRow": {
+        "type": "object",
+        "properties": {
+          "rank": { "type": "integer" },
+          "handle": { "type": "string" },
+          "moves": { "type": "integer" },
+          "hints": { "type": "integer" },
+          "seconds": { "type": "number" },
+          "score": { "type": "integer", "minimum": 0, "maximum": 1000 },
+          "you": { "type": "boolean" }
+        }
+      },
+      "WeekRow": {
+        "type": "object",
+        "properties": {
+          "rank": { "type": "integer" },
+          "handle": { "type": "string" },
+          "score": { "type": "integer", "description": "Sum of daily scores." },
+          "days": { "type": "integer", "description": "Dailies played that week." },
+          "you": { "type": "boolean" }
+        }
+      },
+      "Error": { "type": "object", "properties": { "error": { "type": "string" } } }
+    }
+  }
+}

@@ -38,13 +38,14 @@ export const estimateTokens = (text) => Math.ceil(text.length / 4);
 const HTML_PATHS = { index: '/', solver: '/solver/', leaderboard: '/leaderboard/' };
 
 // RFC 8288 Link header value. describedby and alternate point at the page's Markdown copy; the
-// Markdown response points back at the HTML as canonical. Manifest and sitemap help any client.
+// Markdown response points back at the HTML as canonical. The API catalog, manifest and sitemap
+// help any client.
 export function linksFor(page, markdown) {
     const md = `/markdown/${page}.md`;
     const links = markdown
         ? [`<${HTML_PATHS[page]}>; rel="canonical"; type="text/html"`]
         : [`<${md}>; rel="describedby"; type="text/markdown"`, `<${md}>; rel="alternate"; type="text/markdown"`];
-    links.push('</manifest.webmanifest>; rel="manifest"', '</sitemap.xml>; rel="sitemap"; type="application/xml"');
+    links.push('</.well-known/api-catalog>; rel="api-catalog"', '</manifest.webmanifest>; rel="manifest"', '</sitemap.xml>; rel="sitemap"; type="application/xml"');
     return links.join(', ');
 }
 
