@@ -1,3 +1,7 @@
 # Netlify response headers.
 /manifest.webmanifest
   Content-Type: application/manifest+json
+
+# The Markdown copies of pages are for agents (see netlify/edge-functions/markdown.js), not search results.
+/markdown/*
+  X-Robots-Tag: noindex
