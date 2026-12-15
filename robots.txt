@@ -1,4 +1,8 @@
+# Content Signals (https://contentsignals.org/): how the content here may be used.
+# search: search indexes and links. ai-input: AI answers and agents reading the pages.
+# ai-train: training AI models. All three are allowed.
 User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
 Allow: /
 
 Sitemap: https://quindici.io/sitemap.xml
