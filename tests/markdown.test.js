@@ -66,3 +66,15 @@ test('paths without a Markdown page pass through', async () => {
     assert.strictEqual(pageFor('/sitemap.xml'), null);
     assert.strictEqual(pageFor('/leaderboards/'), null);
 });
+
+test('pages advertise their Markdown in Link headers (RFC 8288)', async () => {
+    for (const [url, page] of [['/', 'index'], ['/daily/31', 'index'], ['/solver/', 'solver'], ['/leaderboard/', 'leaderboard']]) {
+        const link = (await call(url, null)).headers.get('link');
+        assert.ok(link.includes(`</markdown/${page}.md>; rel="describedby"; type="text/markdown"`), url);
+        assert.ok(link.includes(`</markdown/${page}.md>; rel="alternate"; type="text/markdown"`), url);
+        assert.ok(link.includes('</manifest.webmanifest>; rel="manifest"'), url);
+    }
+    const md = (await call('/solver/', 'text/markdown')).headers.get('link');
+    assert.ok(md.includes('</solver/>; rel="canonical"'));
+    assert.ok(!md.includes('describedby'));
+});

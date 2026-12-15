@@ -2,6 +2,9 @@
 // (Content-Type: text/markdown, with an x-markdown-tokens estimate). Browsers, which never ask
 // for Markdown, get the usual HTML, unchanged apart from `Vary: Accept`.
 //
+// Every response also carries RFC 8288 Link headers so agents can find the machine-readable
+// copies without parsing HTML (see linksFor).
+//
 // The Markdown is built from each page's HTML by scripts/make-markdown.js (see markdown/).
 import { PAGES } from '../markdown-pages.js';
 
@@ -31,6 +34,20 @@ export function wantsMarkdown(accept) {
 // A rough count (about 4 characters a token), which is what x-markdown-tokens conventionally carries.
 export const estimateTokens = (text) => Math.ceil(text.length / 4);
 
+// Where each page's HTML lives, for the Markdown response's links back.
+const HTML_PATHS = { index: '/', solver: '/solver/', leaderboard: '/leaderboard/' };
+
+// RFC 8288 Link header value. describedby and alternate point at the page's Markdown copy; the
+// Markdown response points back at the HTML as canonical. Manifest and sitemap help any client.
+export function linksFor(page, markdown) {
+    const md = `/markdown/${page}.md`;
+    const links = markdown
+        ? [`<${HTML_PATHS[page]}>; rel="canonical"; type="text/html"`]
+        : [`<${md}>; rel="describedby"; type="text/markdown"`, `<${md}>; rel="alternate"; type="text/markdown"`];
+    links.push('</manifest.webmanifest>; rel="manifest"', '</sitemap.xml>; rel="sitemap"; type="application/xml"');
+    return links.join(', ');
+}
+
 export function markdownResponse(request, page) {
     const body = PAGES[page];
     const headers = {
@@ -38,6 +55,7 @@ export function markdownResponse(request, page) {
         'Vary': 'Accept',
         'x-markdown-tokens': String(estimateTokens(body)),
         'Cache-Control': 'public, max-age=0, must-revalidate',
+        'Link': linksFor(page, true),
     };
     return new Response(request.method === 'HEAD' ? null : body, { status: 200, headers });
 }
@@ -50,6 +68,7 @@ export default async function handler(request, context) {
     const res = await context.next();
     const out = new Response(res.body, res);
     out.headers.append('Vary', 'Accept');
+    if (page && res.ok) out.headers.append('Link', linksFor(page, false));
     return out;
 }
 
