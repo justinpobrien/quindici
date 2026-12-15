@@ -5,3 +5,13 @@
 # The Markdown copies of pages are for agents (see netlify/edge-functions/markdown.js), not search results.
 /markdown/*
   X-Robots-Tag: noindex
+
+# API catalog (RFC 9727) and the read-only leaderboard API's description.
+/.well-known/api-catalog
+  Content-Type: application/linkset+json; profile="https://www.rfc-editor.org/info/rfc9727"
+  Link: </.well-known/api-catalog>; rel="api-catalog"
+  Access-Control-Allow-Origin: *
+
+/api/*
+  X-Robots-Tag: noindex
+  Access-Control-Allow-Origin: *

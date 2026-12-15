@@ -1,0 +1,13 @@
+{
+  "linkset": [
+    {
+      "anchor": "https://us-central1-quindici-io.cloudfunctions.net/api",
+      "service-desc": [
+        { "href": "https://quindici.io/api/openapi.json", "type": "application/vnd.oai.openapi+json" }
+      ],
+      "service-doc": [
+        { "href": "https://quindici.io/api/leaderboard.md", "type": "text/markdown" }
+      ]
+    }
+  ]
+}

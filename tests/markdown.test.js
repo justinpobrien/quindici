@@ -73,8 +73,27 @@ test('pages advertise their Markdown in Link headers (RFC 8288)', async () => {
         assert.ok(link.includes(`</markdown/${page}.md>; rel="describedby"; type="text/markdown"`), url);
         assert.ok(link.includes(`</markdown/${page}.md>; rel="alternate"; type="text/markdown"`), url);
         assert.ok(link.includes('</manifest.webmanifest>; rel="manifest"'), url);
+        assert.ok(link.includes('</.well-known/api-catalog>; rel="api-catalog"'), url);
     }
     const md = (await call('/solver/', 'text/markdown')).headers.get('link');
     assert.ok(md.includes('</solver/>; rel="canonical"'));
     assert.ok(!md.includes('describedby'));
+});
+
+test('API catalog (RFC 9727) points at an OpenAPI description that exists', () => {
+    const fs = require('fs');
+    const catalog = JSON.parse(fs.readFileSync(path.join(ROOT, '.well-known', 'api-catalog'), 'utf8'));
+    assert.ok(Array.isArray(catalog.linkset) && catalog.linkset.length > 0);
+    for (const entry of catalog.linkset) {
+        assert.match(entry.anchor, /^https:\/\//);
+        for (const rel of ['service-desc', 'service-doc']) {
+            const href = entry[rel][0].href;
+            assert.match(href, /^https:\/\/quindici\.io\//, rel);
+            assert.ok(fs.existsSync(path.join(ROOT, new URL(href).pathname)), href);
+        }
+    }
+    const spec = JSON.parse(fs.readFileSync(path.join(ROOT, 'api', 'openapi.json'), 'utf8'));
+    assert.match(spec.openapi, /^3\./);
+    for (const ops of Object.values(spec.paths)) assert.deepStrictEqual(Object.keys(ops), ['get'], 'read-only');
+    assert.strictEqual(spec.servers[0].url, catalog.linkset[0].anchor);
 });
