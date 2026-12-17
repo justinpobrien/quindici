@@ -122,7 +122,7 @@ Then open http://localhost:8000. A local server is required, because the daily b
 - URLs: `/` today's daily, `/daily/N` a specific daily (past ones are practice), `/?mode=free` free play, `/?board=<hex>` free play on a given board. `/daily/N` is a Netlify rewrite (`_redirects`), so on a plain local server use `/?daily=N` instead; older `?daily=N` links still work everywhere.
 - Local results, streaks and the in-progress daily are stored in `localStorage` under `quindici.v1`.
 - Tests (all run on every pull request by `.github/workflows/test.yml`):
-  - `node --test tests/scoring.test.js tests/solver.test.js tests/markdown.test.js`
+  - `node --test tests/scoring.test.js tests/solver.test.js tests/markdown.test.js tests/seo.test.js`
   - in `functions/`: `npm test` (unit) and `npm run test:emulator` (API against the emulators)
   - in `tests/`: `npm install`, then `npm run test:daily`, `npm run test:solver`, `npm run test:pwa` and `npm run test:leaderboard` (headless Chrome; the leaderboard suite starts the emulators)
 - Local emulators use the `demo-quindici` project, which needs no login and never touches production. They read `functions/.secret.local` (`TOKEN_SECRET=anything`) and `functions/.env.local` (`QUINDICI_RELEASE_OFFSET_MS=34560000000`, so every daily counts as released).
