@@ -6,11 +6,11 @@
 // public and read-only, so there is no sign-in and any Origin may call it.
 //
 // The game itself is netlify/mcp-app.html, built into netlify/mcp-app.js by scripts/make-mcp-app.js.
-import { APP_HTML, DAILIES } from '../mcp-app.js';
+import { APP_HTML, APP_URI, DAILIES } from '../mcp-app.js';
 
 const MODERN = '2026-07-28';
 const LEGACY = ['2025-11-25', '2025-06-18', '2025-03-26'];
-const APP_URI = 'ui://quindici/daily.html';
+const ANY_APP_URI = /^ui:\/\/quindici\/daily(-[0-9a-f]+)?\.html$/;   // chats started on an older version get the current one
 const APP_MIME = 'text/html;profile=mcp-app';
 const HOUR = 3600 * 1000;
 const META = 'io.modelcontextprotocol/';
@@ -18,7 +18,7 @@ const META = 'io.modelcontextprotocol/';
 const SERVER_INFO = {
     name: 'quindici',
     title: 'Quindici',
-    version: '1.0.0',
+    version: '1.1.0',
     websiteUrl: 'https://quindici.io/',
     icons: [{ src: 'https://quindici.io/assets/icons/icon-192.png', mimeType: 'image/png', sizes: ['192x192'] }],
 };
@@ -79,10 +79,10 @@ const METHODS = {
     'resources/read': {
         cache: HOUR,
         run: (params) => {
-            if (params.uri !== APP_URI) throw new RpcError(-32602, 'Unknown resource: ' + params.uri);
+            if (!ANY_APP_URI.test(params.uri)) throw new RpcError(-32602, 'Unknown resource: ' + params.uri);
             return {
                 contents: [{
-                    uri: APP_URI,
+                    uri: params.uri,
                     mimeType: APP_MIME,
                     text: APP_HTML,
                     _meta: { ui: { csp: { resourceDomains: FONTS }, prefersBorder: true } },
