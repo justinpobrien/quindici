@@ -39,7 +39,7 @@ jobs:
           npm ci --prefix tests
 
       - name: Scoring and solver tests
-        run: node --test tests/scoring.test.js tests/solver.test.js tests/markdown.test.js
+        run: node --test tests/scoring.test.js tests/solver.test.js tests/markdown.test.js tests/seo.test.js
 
       - name: Function unit tests
         run: npm test --prefix functions
