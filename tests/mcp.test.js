@@ -46,6 +46,7 @@ test('notifications get 202 with no body', async () => {
 test('the tool points at a UI resource that can be read', async () => {
     const [tool] = (await legacy('tools/list')).body.result.tools;
     assert.strictEqual(tool.name, 'play_daily');
+    assert.match(tool._meta.ui.resourceUri, /^ui:\/\/quindici\/daily-[0-9a-f]{10}\.html$/);
     const [page] = (await legacy('resources/read', { uri: tool._meta.ui.resourceUri })).body.result.contents;
     assert.strictEqual(page.mimeType, 'text/html;profile=mcp-app');
     assert.match(page.text, /^<!DOCTYPE html>/);
@@ -89,4 +90,24 @@ test('errors: unknown tool, unknown resource, bad JSON, GET', async () => {
     assert.strictEqual((await post('{')).status, 400);
     const { default: handler } = await load();
     assert.strictEqual((await handler(new Request('https://quindici.io/mcp'))).status, 405);
+});
+
+test('an app address from an older version still opens the game', async () => {
+    const { body } = await legacy('resources/read', { uri: APP_URI });
+    assert.strictEqual(body.result.contents[0].uri, APP_URI);
+});
+
+test('hints: shortest when there is time, and always a working solution', () => {
+    const P = require('../js/puzzle.js');
+    const H = require('../netlify/mcp-hints.js');
+    const boards = require('../daily/boards.json');
+    const play = (board, tiles) => tiles.reduce((b, t) => P.applyMove(b, t), board);
+    for (const d of boards.slice(0, 10)) {
+        const start = P.fromHex(d.hex);
+        const near = play(start, d.solution.slice(0, -25));
+        assert.strictEqual(H.solve(near, [{ weight: 1, ms: 10000 }]).length, 25, `No. ${d.n}`);
+        const quick = H.solve(start, [{ weight: 2, ms: 10000 }]);
+        assert.ok(P.isGoal(play(start, quick)));
+        assert.ok(quick.length >= d.par);
+    }
 });

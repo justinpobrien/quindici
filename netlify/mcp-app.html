@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- The daily puzzle as an MCP App: shown in a sandboxed frame inside an AI chat (Claude, ChatGPT…).
-     Source file. scripts/make-mcp-app.js inlines the site's tokens.css, puzzle.js and scoring.js at the
-     {{…}} markers and writes netlify/mcp-app.js, which netlify/edge-functions/mcp.js serves. -->
+     Source file. scripts/make-mcp-app.js inlines the site's tokens.css, puzzle.js and scoring.js,
+     plus mcp-hints.js and the daily solutions, at the {{…}} markers and writes netlify/mcp-app.js, which netlify/edge-functions/mcp.js serves. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -82,7 +82,9 @@ button.tile { cursor: pointer; }
     background: var(--q-accent); color: var(--q-ink); font: 600 15px var(--q-font-body); cursor: pointer;
     transition: transform 80ms ease, box-shadow 80ms ease;
 }
-.btn:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--q-ink); }
+.btn:disabled { opacity: 0.6; cursor: default; }
+.btn:active:not(:disabled) { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--q-ink); }
+.btn-hint { background: var(--q-secondary); }
 .btn-pace { background: var(--q-pace); }
 .btn-light { background: var(--q-text); }
 
@@ -108,7 +110,7 @@ button.tile { cursor: pointer; }
     </div>
 
     <div class="stats" id="stats">
-        <div class="stat"><div class="stat-label">Moves</div><div class="stat-value" id="moves">0</div></div>
+        <div class="stat"><div class="stat-label" id="movesLabel">Moves</div><div class="stat-value" id="moves">0</div></div>
         <div class="stat"><div class="stat-label">Time</div><div class="stat-value" id="time">0:00</div></div>
         <div class="stat"><div class="stat-label">Score now</div><div class="stat-value" id="scoreNow">1000</div></div>
     </div>
@@ -128,6 +130,7 @@ button.tile { cursor: pointer; }
     </div>
 
     <div class="actions" id="playActions" hidden>
+        <button type="button" class="btn btn-hint" id="hint">Hint: +3 moves</button>
         <button type="button" class="btn btn-light" id="pause">Pause</button>
     </div>
     <div class="actions" id="solvedActions" hidden>
@@ -139,6 +142,9 @@ button.tile { cursor: pointer; }
 
 <script>{{js/puzzle.js}}</script>
 <script>{{js/scoring.js}}</script>
+<script>{{netlify/mcp-hints.js}}</script>
+<!-- Daily number → its shortest solution, one hex digit per tile slid. Only this page sees it, never the assistant. -->
+<script>window.SOLUTIONS = {{solutions}};</script>
 <script>
 // ---------- the chat app's side: JSON-RPC over postMessage (MCP Apps, 2026-01-26) ----------
 const Host = (function () {
@@ -189,8 +195,9 @@ const Host = (function () {
     const SITE = 'https://quindici.io';
     const UTM = 'utm_source=ai-chat&utm_medium=mcp-app';
 
-    let entry = null, board = [], moves = 0, state = 'loading';   // loading | ready | playing | paused | solved
-    let elapsedMs = 0, runningSince = null, tick = null, sliding = false, seconds = 0;
+    let entry = null, board = [], moves = 0, hints = 0, state = 'loading';   // loading | ready | playing | paused | solved
+    let elapsedMs = 0, runningSince = null, tick = null, sliding = false, thinking = false, seconds = 0;
+    const nextMove = new Map();   // board code → tile to slide next on a known solution
 
     const pad = (n) => String(n).padStart(2, '0');
     const dateKey = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -218,7 +225,7 @@ const Host = (function () {
     }
     function save() {
         const solved = state === 'solved';
-        const saved = { n: entry.n, hex: P.toHex(board), moves, seconds: solved ? seconds : elapsed(), solved };
+        const saved = { n: entry.n, hex: P.toHex(board), moves, hints, seconds: solved ? seconds : elapsed(), solved };
         if (hostSlot) {
             if (hostSlot.writable) Host.request('ui/set-view-state', { state: saved }).catch(() => {});
             return;
@@ -234,10 +241,13 @@ const Host = (function () {
         $('title').textContent = `Daily No. ${entry.n}`;
         $('par').textContent = `par ${entry.par}`;
         $('par').hidden = false;
+        const known = window.SOLUTIONS[entry.n];
+        if (known) learnPath(board, Array.from(known, c => parseInt(c, 16)));
 
         const saved = load();
         if (saved && saved.solved) {
             moves = saved.moves;
+            hints = saved.hints || 0;
             seconds = saved.seconds;
             showSolved();
             return;
@@ -245,6 +255,7 @@ const Host = (function () {
         if (saved && saved.moves) {
             board = P.fromHex(saved.hex);
             moves = saved.moves;
+            hints = saved.hints || 0;
             elapsedMs = saved.seconds * 1000;
             state = 'paused';
         } else {
@@ -289,8 +300,11 @@ const Host = (function () {
     function renderStats() {
         if (!entry) return;
         $('moves').textContent = moves;
+        $('movesLabel').textContent = hints ? `Moves +${S.HINT_PENALTY * hints}` : 'Moves';
+        $('hint').disabled = thinking;
+        $('hint').textContent = thinking ? 'Thinking…' : `Hint: +${S.HINT_PENALTY} moves`;
         $('time').textContent = formatTime(elapsed());
-        $('scoreNow').textContent = S.live({ par: entry.par, moves, seconds: elapsed() }).score;
+        $('scoreNow').textContent = S.live({ par: entry.par, moves, hints, seconds: elapsed() }).score;
     }
 
     // ---- clock ----
@@ -311,7 +325,7 @@ const Host = (function () {
         $('board').focus({ preventScroll: true });
     }
     function pause() {
-        if (state !== 'playing' || sliding) return;
+        if (state !== 'playing' || sliding || thinking) return;
         stopClock();
         state = 'paused';
         render();
@@ -320,7 +334,7 @@ const Host = (function () {
 
     // ---- moves: a tile in line with the gap slides, with any tiles between. Each tile counts. ----
     function moveTile(index) {
-        if (state !== 'playing' || sliding) return;
+        if (state !== 'playing' || sliding || thinking) return;
         const empty = board.indexOf(0);
         const sameRow = Math.floor(index / SIZE) === Math.floor(empty / SIZE);
         if (index === empty || (!sameRow && index % SIZE !== empty % SIZE)) return;
@@ -358,6 +372,40 @@ const Host = (function () {
         moveTile(r * SIZE + c);
     }
 
+    // ---- hints: play the next move of a short solution, for 3 extra moves, as on the site ----
+    function learnPath(from, tiles) {
+        let b = from;
+        for (const tile of tiles) {
+            nextMove.set(P.toHex(b), tile);
+            b = P.applyMove(b, tile);
+        }
+    }
+
+    function hint() {
+        if (state !== 'playing' || sliding || thinking) return;
+        if (nextMove.has(P.toHex(board))) { playHint(); return; }
+        // Off the known route: search from here. It can hold the page for a moment, so say so first.
+        thinking = true;
+        renderStats();
+        setTimeout(() => {
+            const path = window.Hints.solve(board);
+            thinking = false;
+            if (path) {
+                learnPath(board, path);
+                playHint();
+            }
+            renderStats();
+            if (document.hidden) pause();
+        }, 50);
+    }
+
+    function playHint() {
+        hints++;
+        const tile = nextMove.get(P.toHex(board));
+        $('announcer').textContent = `Hint: tile ${tile} moves ${P.moveDirection(board, tile)}.`;
+        moveTile(board.indexOf(tile));
+    }
+
     // ---- finishing ----
     function win() {
         stopClock();
@@ -367,22 +415,23 @@ const Host = (function () {
         $('announcer').textContent = `Solved in ${moves} moves and ${formatTime(seconds)}. Score ${score} out of 1000.`;
         // Lets the assistant talk about the result on the next turn, without sending a message.
         Host.request('ui/update-model-context', {
-            content: [{ type: 'text', text: `The user solved Quindici Daily No. ${entry.n} in ${moves} moves (par ${entry.par}) and ${formatTime(seconds)}, scoring ${score} out of 1000. This score was not sent to the quindici.io leaderboard.` }],
+            content: [{ type: 'text', text: `The user solved Quindici Daily No. ${entry.n} in ${moves} moves${hints ? ` plus ${hintText()}` : ''} (par ${entry.par}) and ${formatTime(seconds)}, scoring ${score} out of 1000. This score was not sent to the quindici.io leaderboard.` }],
         }).catch(() => {});
     }
 
     function showSolved() {
         state = 'solved';
-        const s = S.score({ par: entry.par, moves, seconds });
-        const over = moves - entry.par;
+        const s = S.score({ par: entry.par, moves, hints, seconds });
+        const over = s.moves - entry.par;
         $('score').textContent = s.score;
-        $('scoreNote').textContent = `${moves} moves in ${formatTime(seconds)}. ` + (over === 0 ? 'Perfect: you matched par.' : `That is ${over} over par.`)
+        $('scoreNote').textContent = `${moves} moves${hints ? ` plus ${hintText()}` : ''} in ${formatTime(seconds)}. ` + (over === 0 ? 'Perfect: you matched par.' : `That is ${over} over par.`)
             + ' Scores here stay in this chat; play on quindici.io for the leaderboard and streaks.';
         $('watch').textContent = `Watch the ${entry.par}-move solution`;
         render();
         return s.score;
     }
 
+    const hintText = () => `${hints} ${hints === 1 ? 'hint' : 'hints'} (+${S.HINT_PENALTY * hints})`;
     const openLink = (url) => Host.request('ui/open-link', { url }).catch(() => {});
 
     // ---- events ----
@@ -391,11 +440,15 @@ const Host = (function () {
         if (tile) moveTile(Array.prototype.indexOf.call($('board').children, tile));
     });
     $('coverButton').addEventListener('click', play);
+    $('hint').addEventListener('click', hint);
     $('pause').addEventListener('click', pause);
     $('watch').addEventListener('click', () => openLink(`${SITE}/solver/?board=${entry.hex}&${UTM}`));
     $('site').addEventListener('click', () => openLink(`${SITE}/?${UTM}`));
     document.addEventListener('keydown', (event) => {
-        if (state !== 'playing' || !event.key.startsWith('Arrow') || event.ctrlKey || event.metaKey || event.altKey) return;
+        if (state !== 'playing' || event.ctrlKey || event.metaKey || event.altKey) return;
+        if (event.key.toLowerCase() === 's' && !event.repeat) { hint(); return; }
+        if (event.key.toLowerCase() === 'x') { pause(); return; }
+        if (!event.key.startsWith('Arrow')) return;
         event.preventDefault();
         moveByKey(event.key, event.shiftKey);
     });
@@ -419,7 +472,7 @@ const Host = (function () {
 
     render();
     Host.request('ui/initialize', {
-        appInfo: { name: 'quindici-daily', version: '1.0.0' },
+        appInfo: { name: 'quindici-daily', version: '1.1.0' },
         appCapabilities: { availableDisplayModes: ['inline', 'fullscreen'] },
         protocolVersion: '2026-01-26',
     }).then((result) => {

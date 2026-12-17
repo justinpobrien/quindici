@@ -106,6 +106,33 @@ f.src = '/app';
     check('320px: no sideways scrolling, tiles at least 44px', (await overflow())[1] <= 0 && await f.$eval('button.tile', e => e.getBoundingClientRect().width >= 44));
     await shot(p, 'phone');
 
+    // Hints: on the known route, then off it, through to a finish.
+    ({ p, f } = await open(700));
+    await f.click('#coverButton');
+    await f.click('#hint');
+    await sleep(100);
+    check('a hint plays the first move of the shortest solution', await text(f, 'moves') === '1' && (await p.evaluate(() => viewState)).hints === 1);
+    check('the +3 shows beside Moves', await text(f, 'movesLabel') === 'Moves +3');
+    await shot(p, 'hint');
+    const astray = await f.evaluate((next) => {   // a legal move that is neither the next step nor an undo
+        const cells = Array.from(document.querySelectorAll('#board > *')), z = cells.findIndex(c => c.classList.contains('cell-empty'));
+        const near = cells.filter((c, i) => i !== z && Math.abs((i >> 2) - (z >> 2)) + Math.abs((i & 3) - (z & 3)) === 1).map(c => Number(c.textContent));
+        return near.find(t => !next.includes(t));
+    }, [daily.solution[0], daily.solution[1]]);
+    if (astray) await tap(f, astray);
+    let used = 1, slowest = 0;
+    while (!(await shown(f, 'solved')) && used < 120) {
+        const t = Date.now();
+        await f.click('#hint');
+        await f.waitForFunction(() => !document.getElementById('hint').disabled);
+        slowest = Math.max(slowest, Date.now() - t);
+        used++;
+    }
+    await sleep(100);
+    check('hints alone lead to a solved board', await shown(f, 'solved'), `${used} hints, slowest ${slowest} ms`);
+    check('the finish counts the hints', (await text(f, 'scoreNote')).includes(`plus ${used} hints (+${3 * used})`), await text(f, 'scoreNote'));
+    check('the assistant is told about the hints', (await sent(p, 'ui/update-model-context'))[0].params.content[0].text.includes(`plus ${used} hints`));
+
     // With animation, and a whole line by keyboard.
     ({ p, f } = await open(700, null, false));
     await f.click('#coverButton');
