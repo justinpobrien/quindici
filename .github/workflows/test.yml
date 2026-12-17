@@ -39,7 +39,7 @@ jobs:
           npm ci --prefix tests
 
       - name: Scoring and solver tests
-        run: node --test tests/scoring.test.js tests/solver.test.js tests/markdown.test.js tests/seo.test.js
+        run: node --test tests/scoring.test.js tests/solver.test.js tests/markdown.test.js tests/seo.test.js tests/mcp.test.js
 
       - name: Function unit tests
         run: npm test --prefix functions
@@ -66,3 +66,6 @@ jobs:
 
       - name: Installable app (PWA) browser tests
         run: node tests/browser/pwa.test.js
+
+      - name: In-chat game (MCP App) browser tests
+        run: node tests/browser/mcp-app.test.js
