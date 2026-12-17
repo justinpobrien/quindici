@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<!-- The daily puzzle as an MCP App: shown in a sandboxed frame inside an AI chat (Claude, ChatGPT…).
+     Source file. scripts/make-mcp-app.js inlines the site's tokens.css, puzzle.js and scoring.js at the
+     {{…}} markers and writes netlify/mcp-app.js, which netlify/edge-functions/mcp.js serves. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quindici Daily</title>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+{{tokens.css}}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { color-scheme: dark; }
+body {
+    margin: 0;
+    background-color: var(--q-bg);
+    background-image: linear-gradient(rgba(255, 158, 199, 0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 158, 199, 0.06) 1px, transparent 1px);
+    background-size: var(--q-grid-size) var(--q-grid-size);
+    color: var(--q-text);
+    font: 400 15px/1.5 var(--q-font-body);
+}
+h1, p { margin: 0; }
+.app { width: 100%; max-width: 432px; margin: 0 auto; padding: 20px 20px 24px; display: flex; flex-direction: column; gap: 16px; }
+
+.head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.eyebrow { font: 500 12px/1.4 var(--q-font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--q-pace); }
+h1 { font: 400 26px/1.1 var(--q-font-display); color: var(--q-accent); text-shadow: 3px 3px 0 var(--q-ink); }
+.chip { flex: none; padding: 4px 10px; border: var(--q-border); border-radius: 999px; background: var(--q-pace); color: var(--q-ink); font: 500 13px var(--q-font-mono); box-shadow: var(--q-shadow-sm); }
+
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+.stat { padding: 8px 10px; border: var(--q-border); border-radius: 12px; background: var(--q-panel); box-shadow: var(--q-shadow-sm); }
+.stat-label { font-size: 12px; color: var(--q-muted); }
+.stat-value { font: 500 20px/1.3 var(--q-font-mono); font-variant-numeric: tabular-nums; }
+
+.board-wrap { position: relative; }
+.board {
+    container-type: inline-size;
+    aspect-ratio: 1 / 1;
+    padding: 10px;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: repeat(4, minmax(0, 1fr));
+    gap: 9px;
+    background: var(--q-panel);
+    border: var(--q-border);
+    border-radius: var(--q-radius-board);
+    box-shadow: 6px 6px 0 var(--q-ink);
+}
+.board:focus { outline: none; }
+.board.is-solved { background: var(--q-solved-panel); }
+.tile {
+    min-width: 0; margin: 0; padding: 0;
+    display: flex; align-items: center; justify-content: center;
+    border: var(--q-border); border-radius: var(--q-radius-tile); box-shadow: var(--q-shadow-sm);
+    color: var(--q-ink); font: 400 min(34px, 8.6cqi) var(--q-font-display);
+    user-select: none; -webkit-user-select: none; touch-action: manipulation;
+}
+button.tile { cursor: pointer; }
+.row-1 { background: var(--q-row-1); }
+.row-2 { background: var(--q-row-2); }
+.row-3 { background: var(--q-row-3); }
+.row-4 { background: var(--q-row-4); }
+.tile.is-home { background: var(--q-home); }
+.cell-empty { border: 3px dashed var(--q-line); border-radius: var(--q-radius-tile); background: var(--q-bg); }
+:focus-visible { outline: 3px solid var(--q-text); outline-offset: 2px; }
+
+.board.is-covered > * { visibility: hidden; }
+.cover {
+    position: absolute; inset: 0; z-index: 1; padding: 24px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+    text-align: center; background: var(--q-panel); border: var(--q-border); border-radius: var(--q-radius-board);
+}
+.cover-title { font: 400 32px/1 var(--q-font-display); color: var(--q-accent); text-shadow: 3px 3px 0 var(--q-ink); }
+.cover p { max-width: 290px; color: var(--q-muted); }
+
+.btn {
+    display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 18px;
+    border: var(--q-border); border-radius: var(--q-radius-button); box-shadow: var(--q-shadow);
+    background: var(--q-accent); color: var(--q-ink); font: 600 15px var(--q-font-body); cursor: pointer;
+    transition: transform 80ms ease, box-shadow 80ms ease;
+}
+.btn:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--q-ink); }
+.btn-pace { background: var(--q-pace); }
+.btn-light { background: var(--q-text); }
+
+.solved { display: flex; flex-direction: column; gap: 10px; }
+.score { display: flex; align-items: baseline; gap: 10px; }
+.score strong { font: 400 46px/1 var(--q-font-display); color: var(--q-home); text-shadow: 3px 3px 0 var(--q-ink); }
+.score span, .note { color: var(--q-muted); }
+.note { font-size: 14px; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.actions .btn { flex: 1 1 150px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
+</style>
+</head>
+<body>
+<main class="app" id="app">
+    <div class="head">
+        <div>
+            <div class="eyebrow" id="eyebrow">Quindici</div>
+            <h1 id="title">Daily</h1>
+        </div>
+        <div class="chip" id="par" hidden></div>
+    </div>
+
+    <div class="stats" id="stats">
+        <div class="stat"><div class="stat-label">Moves</div><div class="stat-value" id="moves">0</div></div>
+        <div class="stat"><div class="stat-label">Time</div><div class="stat-value" id="time">0:00</div></div>
+        <div class="stat"><div class="stat-label">Score now</div><div class="stat-value" id="scoreNow">1000</div></div>
+    </div>
+
+    <div class="solved" id="solved" hidden>
+        <div class="score"><strong id="score"></strong><span>out of 1000</span></div>
+        <p class="note" id="scoreNote"></p>
+    </div>
+
+    <div class="board-wrap">
+        <div class="board is-covered" id="board" role="group" aria-label="Puzzle board" tabindex="-1" inert></div>
+        <div class="cover" id="cover">
+            <div class="cover-title" id="coverTitle">Loading…</div>
+            <p id="coverText"></p>
+            <button type="button" class="btn" id="coverButton" hidden></button>
+        </div>
+    </div>
+
+    <div class="actions" id="playActions" hidden>
+        <button type="button" class="btn btn-light" id="pause">Pause</button>
+    </div>
+    <div class="actions" id="solvedActions" hidden>
+        <button type="button" class="btn btn-pace" id="watch">Watch the solution</button>
+        <button type="button" class="btn" id="site">Play on quindici.io</button>
+    </div>
+    <div class="sr-only" id="announcer" aria-live="polite"></div>
+</main>
+
+<script>{{js/puzzle.js}}</script>
+<script>{{js/scoring.js}}</script>
+<script>
+// ---------- the chat app's side: JSON-RPC over postMessage (MCP Apps, 2026-01-26) ----------
+const Host = (function () {
+    'use strict';
+    const waiting = new Map();
+    const handlers = {};
+    let nextId = 1;
+    const post = (message) => window.parent.postMessage(Object.assign({ jsonrpc: '2.0' }, message), '*');
+
+    window.addEventListener('message', (event) => {
+        const m = event.data;
+        if (event.source !== window.parent || !m || m.jsonrpc !== '2.0') return;
+        if (m.method) {
+            if (handlers[m.method]) handlers[m.method](m.params || {});
+            // Requests need an answer: teardown and ping take an empty result.
+            if (m.id !== undefined) {
+                post(m.method === 'ui/resource-teardown' || m.method === 'ping'
+                    ? { id: m.id, result: {} }
+                    : { id: m.id, error: { code: -32601, message: 'Method not found' } });
+            }
+            return;
+        }
+        const w = waiting.get(m.id);
+        if (!w) return;
+        waiting.delete(m.id);
+        if (m.error) w.reject(new Error(m.error.message)); else w.resolve(m.result || {});
+    });
+
+    return {
+        on(method, fn) { handlers[method] = fn; },
+        notify(method, params) { post({ method, params: params || {} }); },
+        request(method, params) {
+            const id = nextId++;
+            return new Promise((resolve, reject) => {
+                waiting.set(id, { resolve, reject });
+                post({ id, method, params });
+            });
+        },
+    };
+})();
+
+// ---------- the game ----------
+(function () {
+    'use strict';
+    const P = window.Puzzle, S = window.Scoring, SIZE = P.SIZE, SLIDE_MS = 120;
+    const $ = (id) => document.getElementById(id);
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const SITE = 'https://quindici.io';
+    const UTM = 'utm_source=ai-chat&utm_medium=mcp-app';
+
+    let entry = null, board = [], moves = 0, state = 'loading';   // loading | ready | playing | paused | solved
+    let elapsedMs = 0, runningSince = null, tick = null, sliding = false, seconds = 0;
+
+    const pad = (n) => String(n).padStart(2, '0');
+    const dateKey = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    const formatTime = (s) => `${Math.floor(s / 60)}:${pad(Math.floor(s % 60))}`;
+    const elapsed = () => (elapsedMs + (runningSince === null ? 0 : performance.now() - runningSince)) / 1000;
+
+    function dateLabel(key) {
+        const [y, m, d] = key.split('-').map(Number);
+        return new Date(y, m - 1, d).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+    }
+
+    // The server can't know the player's date, so it sends each daily that is "today" somewhere
+    // and the local clock picks. In a chat reopened later, none match: the nearest one stays.
+    function pickEntry(dailies) {
+        const today = dateKey(new Date());
+        return dailies.find(d => d.date === today) || (today < dailies[0].date ? dailies[0] : dailies[dailies.length - 1]);
+    }
+
+    // ---- saved play: in the chat app's own slot if it has one, else the frame's storage (which may not last) ----
+    let hostSlot = null;   // { saved, writable } when the chat app keeps state for us
+    const key = () => 'quindici.mcp.' + entry.n;
+    function load() {
+        if (hostSlot) return hostSlot.saved && hostSlot.saved.n === entry.n ? hostSlot.saved : null;
+        try { return JSON.parse(localStorage.getItem(key())); } catch (e) { return null; }
+    }
+    function save() {
+        const solved = state === 'solved';
+        const saved = { n: entry.n, hex: P.toHex(board), moves, seconds: solved ? seconds : elapsed(), solved };
+        if (hostSlot) {
+            if (hostSlot.writable) Host.request('ui/set-view-state', { state: saved }).catch(() => {});
+            return;
+        }
+        try { localStorage.setItem(key(), JSON.stringify(saved)); } catch (e) { /* nothing persists */ }
+    }
+
+    function setDailies(dailies) {
+        if (entry || !Array.isArray(dailies) || !dailies.length) return;
+        entry = (hostSlot && hostSlot.saved && dailies.find(d => d.n === hostSlot.saved.n)) || pickEntry(dailies);
+        board = P.fromHex(entry.hex);
+        $('eyebrow').textContent = dateLabel(entry.date);
+        $('title').textContent = `Daily No. ${entry.n}`;
+        $('par').textContent = `par ${entry.par}`;
+        $('par').hidden = false;
+
+        const saved = load();
+        if (saved && saved.solved) {
+            moves = saved.moves;
+            seconds = saved.seconds;
+            showSolved();
+            return;
+        }
+        if (saved && saved.moves) {
+            board = P.fromHex(saved.hex);
+            moves = saved.moves;
+            elapsedMs = saved.seconds * 1000;
+            state = 'paused';
+        } else {
+            state = 'ready';
+        }
+        render();
+    }
+
+    // ---- drawing ----
+    function render() {
+        const playing = state === 'playing', solved = state === 'solved';
+        const focused = document.activeElement && document.activeElement.classList.contains('tile') ? document.activeElement.textContent : null;
+        P.renderCells($('board'), solved ? P.GOAL : board, { tag: solved ? 'div' : 'button', solved });
+        if (focused && playing) {
+            const again = Array.from($('board').children).find(c => c.textContent === focused);
+            if (again) again.focus();
+        }
+        $('board').classList.toggle('is-covered', !playing && !solved);
+        $('board').classList.toggle('is-solved', solved);
+        $('board').inert = !playing;
+        $('cover').hidden = playing || solved;
+        $('stats').hidden = solved;
+        $('solved').hidden = !solved;
+        $('playActions').hidden = !playing;
+        $('solvedActions').hidden = !solved;
+
+        if (state === 'ready') {
+            cover('Ready?', 'Slide the tiles into order, 1 to 15. The clock starts when the board appears.', 'Start');
+        } else if (state === 'paused') {
+            cover('Paused', 'The clock is stopped and the board is hidden.', 'Resume');
+        }
+        renderStats();
+    }
+
+    function cover(title, text, button) {
+        $('coverTitle').textContent = title;
+        $('coverText').textContent = text;
+        $('coverButton').textContent = button || '';
+        $('coverButton').hidden = !button;
+    }
+
+    function renderStats() {
+        if (!entry) return;
+        $('moves').textContent = moves;
+        $('time').textContent = formatTime(elapsed());
+        $('scoreNow').textContent = S.live({ par: entry.par, moves, seconds: elapsed() }).score;
+    }
+
+    // ---- clock ----
+    function startClock() {
+        runningSince = performance.now();
+        tick = setInterval(renderStats, 250);
+    }
+    function stopClock() {
+        if (runningSince !== null) elapsedMs += performance.now() - runningSince;
+        runningSince = null;
+        clearInterval(tick);
+    }
+    function play() {
+        if (state !== 'ready' && state !== 'paused') return;
+        state = 'playing';
+        startClock();
+        render();
+        $('board').focus({ preventScroll: true });
+    }
+    function pause() {
+        if (state !== 'playing' || sliding) return;
+        stopClock();
+        state = 'paused';
+        render();
+        save();
+    }
+
+    // ---- moves: a tile in line with the gap slides, with any tiles between. Each tile counts. ----
+    function moveTile(index) {
+        if (state !== 'playing' || sliding) return;
+        const empty = board.indexOf(0);
+        const sameRow = Math.floor(index / SIZE) === Math.floor(empty / SIZE);
+        if (index === empty || (!sameRow && index % SIZE !== empty % SIZE)) return;
+        const step = (empty > index ? 1 : -1) * (sameRow ? 1 : SIZE);
+        const moving = [];
+        for (let i = empty - step; i !== index - step; i -= step) moving.push(i);
+
+        const commit = () => {
+            sliding = false;
+            for (const i of moving) board = P.applyMove(board, board[i]);
+            moves += moving.length;
+            if (P.isGoal(board)) { win(); return; }
+            render();
+            save();
+            if (document.hidden) pause();
+        };
+        if (reducedMotion.matches) { commit(); return; }
+        sliding = true;
+        const cells = $('board').children;
+        for (const i of moving) {
+            const from = cells[i], to = cells[i + step];
+            from.style.transition = `transform ${SLIDE_MS}ms ease`;
+            from.style.transform = `translate(${to.offsetLeft - from.offsetLeft}px, ${to.offsetTop - from.offsetTop}px)`;
+        }
+        setTimeout(commit, SLIDE_MS);
+    }
+
+    function moveByKey(name, wholeLine) {
+        const [dr, dc] = { ArrowUp: [1, 0], ArrowDown: [-1, 0], ArrowLeft: [0, 1], ArrowRight: [0, -1] }[name];
+        const empty = board.indexOf(0);
+        const inside = (r, c) => r >= 0 && r < SIZE && c >= 0 && c < SIZE;
+        let r = Math.floor(empty / SIZE) + dr, c = empty % SIZE + dc;
+        if (!inside(r, c)) return;
+        while (wholeLine && inside(r + dr, c + dc)) { r += dr; c += dc; }
+        moveTile(r * SIZE + c);
+    }
+
+    // ---- finishing ----
+    function win() {
+        stopClock();
+        seconds = elapsedMs / 1000;
+        const score = showSolved();
+        save();
+        $('announcer').textContent = `Solved in ${moves} moves and ${formatTime(seconds)}. Score ${score} out of 1000.`;
+        // Lets the assistant talk about the result on the next turn, without sending a message.
+        Host.request('ui/update-model-context', {
+            content: [{ type: 'text', text: `The user solved Quindici Daily No. ${entry.n} in ${moves} moves (par ${entry.par}) and ${formatTime(seconds)}, scoring ${score} out of 1000. This score was not sent to the quindici.io leaderboard.` }],
+        }).catch(() => {});
+    }
+
+    function showSolved() {
+        state = 'solved';
+        const s = S.score({ par: entry.par, moves, seconds });
+        const over = moves - entry.par;
+        $('score').textContent = s.score;
+        $('scoreNote').textContent = `${moves} moves in ${formatTime(seconds)}. ` + (over === 0 ? 'Perfect: you matched par.' : `That is ${over} over par.`)
+            + ' Scores here stay in this chat; play on quindici.io for the leaderboard and streaks.';
+        $('watch').textContent = `Watch the ${entry.par}-move solution`;
+        render();
+        return s.score;
+    }
+
+    const openLink = (url) => Host.request('ui/open-link', { url }).catch(() => {});
+
+    // ---- events ----
+    $('board').addEventListener('click', (event) => {
+        const tile = event.target.closest('button.tile');
+        if (tile) moveTile(Array.prototype.indexOf.call($('board').children, tile));
+    });
+    $('coverButton').addEventListener('click', play);
+    $('pause').addEventListener('click', pause);
+    $('watch').addEventListener('click', () => openLink(`${SITE}/solver/?board=${entry.hex}&${UTM}`));
+    $('site').addEventListener('click', () => openLink(`${SITE}/?${UTM}`));
+    document.addEventListener('keydown', (event) => {
+        if (state !== 'playing' || !event.key.startsWith('Arrow') || event.ctrlKey || event.metaKey || event.altKey) return;
+        event.preventDefault();
+        moveByKey(event.key, event.shiftKey);
+    });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+
+    // ---- connect ----
+    function applyContext(context) {
+        const inset = context.safeAreaInsets;
+        if (!inset) return;
+        for (const side of ['top', 'right', 'bottom', 'left']) {
+            document.body.style.setProperty('padding-' + side, (Number(inset[side]) || 0) + 'px');
+        }
+    }
+    Host.on('ui/notifications/host-context-changed', applyContext);
+    Host.on('ui/notifications/tool-result', (result) => {
+        const data = result.structuredContent;
+        if (data && data.dailies && data.dailies.length) setDailies(data.dailies);
+        else if (!entry) cover('No daily today', 'Find the latest board at quindici.io.');
+    });
+    Host.on('ui/notifications/tool-cancelled', () => { if (!entry) cover('Cancelled', 'Ask again to play today’s board.'); });
+
+    render();
+    Host.request('ui/initialize', {
+        appInfo: { name: 'quindici-daily', version: '1.0.0' },
+        appCapabilities: { availableDisplayModes: ['inline', 'fullscreen'] },
+        protocolVersion: '2026-01-26',
+    }).then((result) => {
+        const context = result.hostContext || {}, slot = (result.hostCapabilities || {}).viewState;
+        if (slot) hostSlot = { saved: context.viewState, writable: !slot.readOnly };
+        applyContext(context);
+        Host.notify('ui/notifications/initialized');
+        // The frame is as tall as the game: report the size now and whenever it changes.
+        const report = () => Host.notify('ui/notifications/size-changed', {
+            height: Math.ceil(document.body.getBoundingClientRect().height),
+        });
+        new ResizeObserver(report).observe(document.body);
+    }).catch((error) => cover('Could not start', error.message));
+})();
+</script>
+</body>
+</html>
