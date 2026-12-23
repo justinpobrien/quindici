@@ -31,7 +31,7 @@ test('Accept: text/markdown gets Markdown', async () => {
 });
 
 test('each page and alias maps to its Markdown', async () => {
-    const cases = { '/': /^# Quindici/, '/daily/31': /^# Quindici/, '/solver/?board=1b2ad7f6c849e035': /^# 15 Puzzle Solver/, '/leaderboard/': /^# Leaderboard/ };
+    const cases = { '/': /^# Daily 15 Puzzle/, '/daily/31': /^# Daily 15 Puzzle/, '/solver/?board=1b2ad7f6c849e035': /^# 15 Puzzle Solver/, '/leaderboard/': /^# Leaderboard/ };
     for (const [url, re] of Object.entries(cases)) {
         assert.match(await (await call(url, 'text/markdown')).text(), re, url);
     }

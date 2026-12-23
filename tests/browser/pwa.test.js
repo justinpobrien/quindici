@@ -65,7 +65,7 @@ const SAMPLE = '1b2ad7f6c849e035';  // 50 moves
 
         await p.goto(base + '/daily/2', { waitUntil: 'load' });
         await p.waitForSelector('#board .tile');
-        check('offline: /daily/2 opens the game on Daily No. 2', /Daily\s*No\. 2/.test(await text(p, '#title')), await text(p, '#title'));
+        check('offline: /daily/2 opens the game on Daily No. 2', /^Daily 15 puzzle\s*No\. 2/.test(await text(p, '#title')), await text(p, '#title'));
 
         await p.goto(base + '/?mode=free', { waitUntil: 'load' });
         await p.waitForSelector('#board .tile');

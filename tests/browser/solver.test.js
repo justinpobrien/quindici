@@ -92,7 +92,7 @@ async function noSideScroll(p) {
         check('end: Solved! card', await visible(p, '#doneCard') && !(await visible(p, '#stepCard')) && /all 50 moves/.test(await text(p, '#doneLine')));
         check('end: board solved', await p.$eval('#boardWrap', w => w.classList.contains('is-solved')));
         check('events: solution shown, finished', (await events(p)).includes('solver_solution_shown') && (await events(p)).includes('solver_finished_steps'));
-        check('play link', (await p.$eval('#playLink', a => a.getAttribute('href'))) === '../?board=' + SAMPLE);
+        check('play link', (await p.$eval('#playLink', a => a.getAttribute('href'))) === '../#board=' + SAMPLE);
         check('gif.js is not loaded up front', await p.evaluate(() => typeof GIF === 'undefined' && !document.querySelector('script[src*="gif"]')));
         // Catch the download instead of letting the browser save the file.
         await p.evaluate(() => { HTMLAnchorElement.prototype.click = function () { if (this.download) window.__download = this.download; }; });

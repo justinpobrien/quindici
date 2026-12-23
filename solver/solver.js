@@ -434,7 +434,7 @@
             el.moves.appendChild(li);
         });
         el.scrub.max = String(moves.length);
-        el.playLink.href = '../?board=' + state.solvedHex;
+        el.playLink.href = '../#board=' + state.solvedHex;
     }
 
     function showSolution(push) {
@@ -1136,7 +1136,9 @@
 
     // /solver/?board=<code> opens the board filled in and checked, then goes straight to its solution
     // (the game's "Watch the solution" and F key link here). Unsolvable boards open the explanation.
-    const linked = new URLSearchParams(window.location.search).get('board');
+    // Links on the site use /solver/#board=<code>, so search engines see one solver page; the address is tidied to ?board=.
+    const linked = new URLSearchParams(window.location.search).get('board') ||
+        new URLSearchParams(window.location.hash.slice(1)).get('board');
     if (linked) {
         let board = null;
         try {
