@@ -23,7 +23,8 @@ const BEFORE = '2026-11-01';
 
         // --- Daily No. 1: start cover, clock from reveal
         p = await open(`/?today=${DAY1}`);
-        check('title Daily No. 1', /Daily\s*No\. 1/.test(await text(p, '#title')));
+        check('title Daily No. 1', /^Daily 15 puzzle\s*No\. 1$/.test(await text(p, '#title')));
+        check('page title is not rewritten', (await p.title()) === 'Daily 15 Puzzle: Free Online Sliding Puzzle | Quindici');
         check('eyebrow date', (await text(p, '#eyebrow')) === 'Wed 11 Nov 2026');
         check('start cover hides board', await visible(p, '#startCover') &&
             await p.evaluate(() => getComputedStyle(document.querySelector('#board .tile')).visibility === 'hidden'));
@@ -137,7 +138,7 @@ const BEFORE = '2026-11-01';
 
         // --- Pretty links (/daily/N), future and past dailies
         p = await open(`/daily/1?today=${DAY1}`);
-        check('/daily/1 today: the scored daily, styled', /Daily\s*No\. 1/.test(await text(p, '#title')) && await visible(p, '#startCover') &&
+        check('/daily/1 today: the scored daily, styled', /^Daily 15 puzzle\s*No\. 1$/.test(await text(p, '#title')) && await visible(p, '#startCover') &&
             (await p.evaluate(() => getComputedStyle(document.body).backgroundColor)) === 'rgb(29, 26, 58)');
         await p.keyboard.press('Enter');
         const bp = await board(p);
@@ -151,6 +152,12 @@ const BEFORE = '2026-11-01';
         await p.context.close();
         p = await open(`/daily/1?today=${DAY2}`);
         check('past daily is practice', /practice/.test(await text(p, '#eyebrow')) && hexOf(await board(p)) === D1.hex && !(await visible(p, '#startCover')));
+        check('links with a board keep it after a #, so crawlers see one page', await p.evaluate((hex) =>
+            [...document.querySelectorAll('.js-solver-link')].every(a => a.getAttribute('href') === 'solver/#board=' + hex) &&
+            ![...document.querySelectorAll('a')].some(a => a.href.includes('?board=')), D1.hex));
+        await Promise.all([p.waitForNavigation({ waitUntil: 'networkidle0' }), p.click('.site-nav .js-solver-link')]);
+        await p.waitForFunction(() => document.getElementById('solver').dataset.view === 'solution', { timeout: 60000 });
+        check('solver opens the linked board and tidies the address', (await p.evaluate(() => location.pathname + location.search + location.hash)) === '/solver/?board=' + D1.hex);
         await p.context.close();
         p = await open(`/?daily=1&today=${DAY2}`);
         check('old ?daily=1 links still work and tidy to /daily/1', (await p.evaluate(() => location.pathname + location.search)) === `/daily/1?today=${DAY2}` &&
@@ -165,6 +172,11 @@ const BEFORE = '2026-11-01';
         await p.waitForFunction(() => /par \d+/.test(document.getElementById('statPar').textContent), { timeout: 60000 });
         check('free play finds par', (await text(p, '#statPar')) === 'par 48');
         check('free play nav current', (await p.$eval('.site-nav [aria-current="page"]', a => a.textContent)) === 'Free play');
+        check('free play: no crawlable ?board= links', await p.evaluate(() => ![...document.querySelectorAll('a')].some(a => a.href.includes('?board='))));
+        await p.context.close();
+        p = await open('/#board=7586ac3f0b1294ed');
+        check('/#board= opens the board and tidies the address', hexOf(await board(p)) === '7586ac3f0b1294ed' &&
+            (await p.evaluate(() => location.pathname + location.search + location.hash)) === '/?board=7586ac3f0b1294ed');
         await p.context.close();
         p = await open('/?mode=free');
         const fb = hexOf(await board(p));

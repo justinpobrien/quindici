@@ -349,6 +349,15 @@ button.tile { cursor: pointer; }
     color: var(--q-accent);
     text-shadow: var(--q-text-shadow-heading);
 }
+/* "15 puzzle" inside the daily heading: small, on two lines, beside the big word. */
+.title-kind {
+    display: inline-block;
+    width: min-content;
+    font-size: 0.36em;
+    line-height: 1.1;
+    text-shadow: none;
+    color: var(--q-pace);
+}
 
 .goal-card {
     display: flex;
@@ -670,6 +679,8 @@ button.tile { cursor: pointer; }
 
     .eyebrow { font-size: 12px; }
     .title { font-size: 28px; text-shadow: 3px 3px 0 var(--q-ink); }
+    .game .title { font-size: min(28px, 6.2vw); white-space: nowrap; }
+    .title-kind { font-size: 0.45em; line-height: 1; white-space: normal; }
 
     .stats { gap: 9px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .stat-score { display: flex; }

@@ -1,4 +1,4 @@
-# Quindici - Daily 15-Puzzle with Solver
+# Daily 15 Puzzle: Free Online Sliding Puzzle | Quindici
 
 Quindici: a daily 15-puzzle. Everyone gets the same board each day, scored against the shortest possible solution. Free play, hints, and an optimal solver too.
 

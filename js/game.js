@@ -11,6 +11,7 @@
     const FREE_HINT_BUDGET_MS = 3000;   // Free play falls back to a greedy hint after this
     const WORKER_URL = 'solver/solverWorker.js';
     const DAILY_URL = 'daily/boards.json';
+    const DAILY_HEADING = 'Daily <span class="title-kind">15 puzzle</span>';
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const coarsePointer = window.matchMedia('(pointer: coarse)');
     const phoneLayout = window.matchMedia('(max-width: 640px)');
@@ -105,7 +106,10 @@
             Store.pendingSubmissions().forEach(n => this.submit(n));
 
             const params = new URLSearchParams(window.location.search);
-            const hex = params.get('board');
+            // On-page links carry the board after a # (see updateSolverLinks); shared links use ?board=.
+            const hashBoard = new URLSearchParams(window.location.hash.slice(1)).get('board');
+            const hex = params.get('board') || hashBoard;
+            if (hashBoard) history.replaceState(null, '', '/?board=' + encodeURIComponent(hex));
             this.loadedDay = todayKey();
 
             if (hex) {
@@ -360,8 +364,8 @@
             const e = this.entry;
             if (daily) {
                 this.el.eyebrow.textContent = e ? dateLabel(e.date) + (this.practice ? ' · practice' : '') : dateLabel(todayKey());
-                this.el.title.innerHTML = e ? `Daily<br class="desktop-only"> No. ${e.n}` : 'Daily';
-                document.title = e ? `Quindici Daily No. ${e.n}` : 'Quindici - Daily 15-Puzzle with Solver';
+                this.el.title.innerHTML = e ? `${DAILY_HEADING}<br class="desktop-only"> No. ${e.n}` : DAILY_HEADING;
+                // The page title stays as index.html has it: search engines index the title after scripts run.
             } else {
                 this.el.eyebrow.textContent = 'Classic 15-puzzle';
                 this.el.title.innerHTML = 'Free<br class="desktop-only"> play';
@@ -384,15 +388,16 @@
             this.el.boardCodeLine.hidden = daily;
             const hex = P.toHex(this.initialBoard.length ? this.initialBoard : P.GOAL);
             this.el.boardCode.textContent = hex;
-            this.el.boardCode.href = './?board=' + hex;
+            this.el.boardCode.href = './#board=' + hex;
             this.updateSolverLinks();
         }
 
         // The solver must not show today's daily before it has been solved here.
+        // The board goes after a #, so search engines see one solver page and not one per board.
         updateSolverLinks() {
             const locked = this.isLocked();
             document.querySelectorAll('.js-solver-link').forEach(link => {
-                link.href = locked || !this.board.length ? 'solver/' : 'solver/?board=' + P.toHex(this.board);
+                link.href = locked || !this.board.length ? 'solver/' : 'solver/#board=' + P.toHex(this.board);
             });
         }
 
@@ -703,7 +708,7 @@
 
             const hex = P.toHex(this.initialBoard);
             const watch = $('watchSolution');
-            watch.href = 'solver/?board=' + hex;
+            watch.href = 'solver/#board=' + hex;
 
             if (!this.par) {
                 $('solvedScore').textContent = result.moves;

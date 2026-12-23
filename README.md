@@ -120,7 +120,7 @@ Then open http://localhost:8000. A local server is required, because the daily b
 
 - `?today=YYYY-MM-DD` previews any day's daily (local servers only).
 - Locally, the leaderboard talks to the Firebase emulators (`cd functions && npm run serve`); add `?api=prod` to use the live API.
-- URLs: `/` today's daily, `/daily/N` a specific daily (past ones are practice), `/?mode=free` free play, `/?board=<hex>` free play on a given board. `/daily/N` is a Netlify rewrite (`_redirects`), so on a plain local server use `/?daily=N` instead; older `?daily=N` links still work everywhere.
+- URLs: `/` today's daily, `/daily/N` a specific daily (past ones are practice), `/?mode=free` free play, `/?board=<hex>` free play on a given board. Links between the game and the solver use `#board=<hex>` instead, which each page tidies to `?board=`, so search engines see one address per page. `/daily/N` is a Netlify rewrite (`_redirects`), so on a plain local server use `/?daily=N` instead; older `?daily=N` links still work everywhere.
 - Local results, streaks and the in-progress daily are stored in `localStorage` under `quindici.v1`.
 - Tests (all run on every pull request by `.github/workflows/test.yml`):
   - `node --test tests/scoring.test.js tests/solver.test.js tests/markdown.test.js tests/seo.test.js tests/mcp.test.js`
